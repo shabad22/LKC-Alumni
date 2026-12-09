@@ -48,4 +48,4 @@
 
 ⬜ **Phase 7 — Vercel deployment and public URL / ਫੇਜ਼ 7 — Vercel deployment ਅਤੇ public URL.** ਮੌਜੂਦਾ scope ਲਈ MVP ਦੇ ਲੋੜੀਂਦੇ features ਪੂਰੇ ਹਨ। Controlled launch ਤੋਂ ਪਹਿਲਾਂ ਕੋਈ ਵਾਧੂ product feature ਲਾਜ਼ਮੀ ਨਹੀਂ; ਪਹਿਲਾਂ ਉੱਪਰ ਦਿੱਤੀਆਂ owner checks ਪੂਰੀਆਂ ਕਰੋ। ਬਾਅਦ ਵਿੱਚ alumni self-submission ਨਾਲ consent workflow, profile correction requests ਅਤੇ privacy/contact pages ਚਾਹੋ ਤਾਂ ਜੋੜ ਸਕਦੇ ਹਾਂ।
 
-**Git commit / Git commit:** To be recorded after this review is committed.
+**Git commit / Git commit:** `d14dcbb` — `fix: harden production rendering and alumni photo privacy`
