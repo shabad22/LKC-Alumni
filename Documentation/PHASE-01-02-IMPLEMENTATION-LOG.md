@@ -143,7 +143,7 @@
 **Checks completed / ਕੀਤੀਆਂ ਜਾਂਚਾਂ:** `npm run build` and `npm run lint` passed. Production HTTP checks returned home `200`, history `200`, directory `200`, alumni profile `200`, and logo PNG `200`.
 **ਕੀਤੀਆਂ ਜਾਂਚਾਂ:** `npm run build` ਅਤੇ `npm run lint` ਸਫਲ ਰਹੇ। Production HTTP checks ਵਿੱਚ home `200`, history `200`, directory `200`, alumni profile `200` ਅਤੇ logo PNG `200` ਮਿਲੇ।
 
-**Git commit / Git commit:** Recorded in the Phase 4 implementation commit.
+**Git commit / Git commit:** `b7a171b` — `feat: refresh college branding and history`
 
 ## Phase 5 onward — Documentation template / ਫੇਜ਼ 5 ਤੋਂ ਅੱਗੇ — ਦਸਤਾਵੇਜ਼ੀ template
 
