@@ -64,3 +64,7 @@ The Lyallpur Khalsa College alumni website, built with Next.js App Router, Bette
 - Add Google Drive photo, video, and voice/audio links. Media stays in Drive; the website stores the links.
 - Preview Drive media where the link format supports embedding, with a fallback to open it in Drive.
 - Import the alumni spreadsheet as a CSV. The import preview validates rows and links, highlights duplicates and missing details, and supports skipping, updating, or importing duplicates separately. Imported profiles start as drafts.
+
+## Phase-by-phase documentation
+
+See [Documentation/PHASE-01-02-IMPLEMENTATION-LOG.md](Documentation/PHASE-01-02-IMPLEMENTATION-LOG.md) for the Punjabi/English phase log, owner verification steps, and the template to continue after each phase. Green markers indicate completed work; orange markers indicate checks for the project owner.
