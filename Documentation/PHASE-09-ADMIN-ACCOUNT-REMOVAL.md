@@ -24,4 +24,4 @@
 
 - 🟩 **English:** Migration `0004_fixed_ultron.sql` applied successfully to Neon. `npm run build` and `npm run lint` both passed. Actual deletion and sign-in checks remain owner verification.
   **ਪੰਜਾਬੀ:** Migration `0004_fixed_ultron.sql` Neon ਉੱਤੇ ਸਫਲਤਾਪੂਰਵਕ ਲਾਗੂ ਹੋਈ। `npm run build` ਅਤੇ `npm run lint` ਦੋਵੇਂ ਸਫਲ ਰਹੇ। ਅਸਲ deletion ਅਤੇ sign-in checks ਤੁਹਾਡੇ ਵੱਲੋਂ verify ਕਰਨੇ ਬਾਕੀ ਹਨ।
-- 🟩 **Git commit / Git commit:** Pending.
+- 🟩 **Git commit / Git commit:** `6781a25` — `feat: protect primary admin and allow admin removal`
