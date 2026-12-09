@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, count, eq, ilike, or } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, or } from "drizzle-orm";
 import { db } from "@/db";
 import { alumni, alumniMedia } from "@/db/schema";
 import { normalizeAlumniIdentity, type AlumniStatus } from "@/lib/alumni-validation";
@@ -46,6 +46,52 @@ export async function getAlumniRecords(options: {
     .where(conditions.length ? and(...conditions) : undefined)
     .orderBy(asc(alumni.name))
     .limit(250);
+}
+
+export async function getPublishedAlumniRecords(limit = 6) {
+  return db
+    .select({
+      id: alumni.id,
+      name: alumni.name,
+      slug: alumni.slug,
+      photoUrl: alumni.photoUrl,
+      department: alumni.department,
+      batchLabel: alumni.batchLabel,
+      currentDesignation: alumni.currentDesignation,
+      organization: alumni.organization,
+      currentLocation: alumni.currentLocation,
+      journey: alumni.journey,
+      featured: alumni.featured,
+      publishedAt: alumni.publishedAt,
+    })
+    .from(alumni)
+    .where(and(eq(alumni.status, "published"), eq(alumni.consentStatus, "granted")))
+    .orderBy(desc(alumni.featured), desc(alumni.publishedAt), asc(alumni.name))
+    .limit(limit);
+}
+
+export async function getPublishedAlumniRecord(slug: string) {
+  const [record] = await db
+    .select()
+    .from(alumni)
+    .where(
+      and(
+        eq(alumni.slug, slug),
+        eq(alumni.status, "published"),
+        eq(alumni.consentStatus, "granted"),
+      ),
+    )
+    .limit(1);
+
+  if (!record) return null;
+
+  const media = await db
+    .select()
+    .from(alumniMedia)
+    .where(and(eq(alumniMedia.alumniId, record.id), eq(alumniMedia.status, "published")))
+    .orderBy(asc(alumniMedia.displayOrder), asc(alumniMedia.createdAt));
+
+  return { ...record, media };
 }
 
 export async function getAlumniRecord(id: string) {

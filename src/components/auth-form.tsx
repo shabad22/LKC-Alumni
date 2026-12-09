@@ -4,17 +4,12 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
-type AuthFormProps = {
-  mode: "sign-in" | "sign-up";
-  configured: boolean;
-};
+type AuthFormProps = { configured: boolean };
 
-export function AuthForm({ mode, configured }: AuthFormProps) {
+export function AuthForm({ configured }: AuthFormProps) {
   const router = useRouter();
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [setupCode, setSetupCode] = useState("");
   const [error, setError] = useState("");
   const [isPending, setIsPending] = useState(false);
 
@@ -24,15 +19,10 @@ export function AuthForm({ mode, configured }: AuthFormProps) {
     setIsPending(true);
 
     try {
-      const result =
-        mode === "sign-in"
-          ? await authClient.signIn.email({ email, password, callbackURL: "/admin" })
-          : await authClient.signUp.email(
-              { name, email, password, adminSetupCode: setupCode, callbackURL: "/admin" } as Parameters<typeof authClient.signUp.email>[0],
-            );
+      const result = await authClient.signIn.email({ email, password, callbackURL: "/admin" });
 
       if (result.error) {
-        setError(result.error.message ?? "We could not complete that request. Check your details and try again.");
+        setError(result.error.message ?? "We could not sign you in. Check your details and try again.");
         return;
       }
 
@@ -47,32 +37,6 @@ export function AuthForm({ mode, configured }: AuthFormProps) {
 
   return (
     <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
-      {mode === "sign-up" ? (
-        <>
-          <label className="block text-sm font-medium">
-            Name
-            <input
-              autoComplete="name"
-              className="mt-2 w-full rounded-xl border border-[var(--line)] bg-white px-4 py-3 outline-none transition focus:border-[var(--maroon)]"
-              maxLength={100}
-              onChange={(event) => setName(event.target.value)}
-              required
-              value={name}
-            />
-          </label>
-          <label className="block text-sm font-medium">
-            Temporary admin setup code
-            <input
-              autoComplete="off"
-              className="mt-2 w-full rounded-xl border border-[var(--line)] bg-white px-4 py-3 outline-none transition focus:border-[var(--maroon)]"
-              onChange={(event) => setSetupCode(event.target.value)}
-              required
-              type="password"
-              value={setupCode}
-            />
-          </label>
-        </>
-      ) : null}
       <label className="block text-sm font-medium">
         Email address
         <input
@@ -87,7 +51,7 @@ export function AuthForm({ mode, configured }: AuthFormProps) {
       <label className="block text-sm font-medium">
         Password
         <input
-          autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
+          autoComplete="current-password"
           className="mt-2 w-full rounded-xl border border-[var(--line)] bg-white px-4 py-3 outline-none transition focus:border-[var(--maroon)]"
           minLength={8}
           onChange={(event) => setPassword(event.target.value)}
@@ -102,7 +66,7 @@ export function AuthForm({ mode, configured }: AuthFormProps) {
         disabled={!configured || isPending}
         type="submit"
       >
-        {isPending ? "Please wait…" : mode === "sign-in" ? "Sign in to admin" : "Create admin account"}
+        {isPending ? "Please wait…" : "Sign in to admin"}
       </button>
     </form>
   );

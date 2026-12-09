@@ -73,3 +73,20 @@ export function driveEmbedUrl(value: string) {
     return null;
   }
 }
+
+export function driveImageUrl(value: string) {
+  if (!isGoogleDriveUrl(value)) return null;
+
+  try {
+    const url = new URL(value);
+    const fileId =
+      url.pathname.match(/\/file\/d\/([^/]+)/)?.[1] ??
+      url.searchParams.get("id");
+
+    return fileId
+      ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w800`
+      : null;
+  } catch {
+    return null;
+  }
+}

@@ -17,7 +17,3 @@ export function isAuthConfigured() {
       getAllowedAdminEmails().length > 0,
   );
 }
-
-export function isAdminSetupConfigured() {
-  return isAuthConfigured() && Boolean(process.env.ADMIN_SETUP_CODE);
-}

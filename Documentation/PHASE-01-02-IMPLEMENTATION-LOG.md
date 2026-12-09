@@ -91,7 +91,34 @@
 
 ---
 
-## Phase 3 onward — Documentation template / ਫੇਜ਼ 3 ਤੋਂ ਅੱਗੇ — ਦਸਤਾਵੇਜ਼ੀ template
+## Phase 3 — Public alumni and single-admin access / ਫੇਜ਼ 3 — Public alumni ਅਤੇ single-admin access
+
+### Completed / ਮੁਕੰਮਲ ਕੰਮ
+
+- 🟩 **English:** The home page fetches up to six featured/published profiles from Neon for each request. Cards show photo, name, department, batch, current role/location, and a story link.
+  **ਪੰਜਾਬੀ:** Home page ਹਰ request ਉੱਤੇ Neon ਤੋਂ ਵੱਧ ਤੋਂ ਵੱਧ ਛੇ featured/published profiles ਲਿਆਉਂਦਾ ਹੈ। Cards ਵਿੱਚ photo, ਨਾਮ, department, batch, ਮੌਜੂਦਾ role/location ਅਤੇ story link ਹਨ।
+- 🟩 **English:** Added `/alumni` directory and `/alumni/[slug]` stories with published video/audio links. Only Published records with Granted consent are public.
+  **ਪੰਜਾਬੀ:** `/alumni` directory ਅਤੇ published video/audio links ਵਾਲੀਆਂ `/alumni/[slug]` stories ਜੋੜੀਆਂ। ਸਿਰਫ਼ Published records ਜਿਨ੍ਹਾਂ ਦਾ consent Granted ਹੈ, public ਹਨ।
+- 🟩 **English:** Closed new account creation in the sign-in interface, `/sign-up` route, and Better Auth API. Existing admin access remains available.
+  **ਪੰਜਾਬੀ:** Sign-in interface, `/sign-up` route ਅਤੇ Better Auth API ਵਿੱਚ ਨਵੇਂ account ਬਣਾਉਣੇ ਬੰਦ ਕੀਤੇ। ਮੌਜੂਦਾ admin ਦਾ access ਚਾਲੂ ਹੈ।
+
+### Owner checks / ਤੁਹਾਡੇ ਵੱਲੋਂ ਜਾਂਚ
+
+1. 🟧 **English:** In Admin → Alumni records, set consent to **Granted**, publication status to **Published**, and save. Drafts or consent-pending records must stay hidden.
+   **ਪੰਜਾਬੀ:** Admin → Alumni records ਵਿੱਚ consent **Granted**, publication status **Published** ਕਰੋ ਅਤੇ save ਕਰੋ। Drafts ਜਾਂ consent-pending records ਲੁਕੇ ਰਹਿਣੇ ਚਾਹੀਦੇ ਹਨ।
+2. 🟧 **English:** Refresh `/`; the published profile should appear. Open `/alumni` for the full directory and choose a card to view its story.
+   **ਪੰਜਾਬੀ:** `/` refresh ਕਰੋ; published profile ਦਿਖਣਾ ਚਾਹੀਦਾ ਹੈ। ਪੂਰੀ directory ਲਈ `/alumni` ਖੋਲ੍ਹੋ ਅਤੇ story ਵੇਖਣ ਲਈ card ਚੁਣੋ।
+3. 🟧 **English:** Confirm Drive files allow public viewing for photos and playback.
+   **ਪੰਜਾਬੀ:** Photos ਅਤੇ playback ਲਈ Drive files ਦੀ public viewing enabled ਹੋਣ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ।
+4. 🟧 **English:** `/sign-up` should redirect to sign-in, direct signup should be rejected, and the existing admin should still sign in.
+   **ਪੰਜਾਬੀ:** `/sign-up` sign-in ਵੱਲ redirect ਹੋਵੇ, direct signup reject ਹੋਵੇ ਅਤੇ ਮੌਜੂਦਾ admin sign in ਕਰ ਸਕੇ।
+
+**Checks completed / ਕੀਤੀਆਂ ਜਾਂਚਾਂ:** Production build passed. Neon has one `published/granted` profile. HTTP results: home `200` with profile card, directory `200`, profile `200`, signup redirect `307`, signup API rejected `400`. Lint passed.
+**ਇੰਪਲੀਮੈਂਟੇਸ਼ਨ checks:** Production build ਸਫਲ। Neon ਵਿੱਚ ਇੱਕ `published/granted` profile ਹੈ। HTTP results: home `200` ਨਾਲ profile card, directory `200`, profile `200`, signup redirect `307`, signup API reject `400`। Lint ਸਫਲ।
+
+**Git commit / Git commit:** See the Phase 3 implementation commit in Git history.
+
+## Phase 4 onward — Documentation template / ਫੇਜ਼ 4 ਤੋਂ ਅੱਗੇ — ਦਸਤਾਵੇਜ਼ੀ template
 
 For every next phase, add a section with both languages and keep the same colors:  
 ਹਰ ਅਗਲੇ ਫੇਜ਼ ਲਈ ਦੋਵਾਂ ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ section ਜੋੜੋ ਅਤੇ ਇਹੀ colors ਵਰਤੋ:

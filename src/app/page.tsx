@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { connection } from "next/server";
+import { PublicAlumniCard } from "@/components/public-alumni-card";
+import { getPublishedAlumniRecords } from "@/lib/alumni-data";
 
 const pillars = [
   {
@@ -21,7 +24,10 @@ const pillars = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  await connection();
+  const alumni = await getPublishedAlumniRecords(6);
+
   return (
     <main className="min-h-screen overflow-hidden bg-[var(--paper)] text-[var(--ink)]">
       <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-6 sm:px-10">
@@ -121,18 +127,30 @@ export default function Home() {
       <section id="stories" className="mx-auto max-w-7xl px-6 py-20 sm:px-10 sm:py-24">
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--maroon)]">A place for every chapter</p>
-            <h2 className="mt-4 font-serif text-4xl sm:text-5xl">The next story could be yours.</h2>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--maroon)]">The LKC community</p>
+            <h2 className="mt-4 font-serif text-4xl sm:text-5xl">Alumni making their mark.</h2>
           </div>
-          <p className="max-w-md text-sm leading-6 text-[var(--muted)]">We are building a space to find fellow alumni, revisit shared memories, and celebrate the many paths that begin at LKC.</p>
+          <p className="max-w-md text-sm leading-6 text-[var(--muted)]">Meet the graduates carrying the LKC spirit into their communities, careers, and journeys around the world.</p>
         </div>
-        <div className="mt-10 flex flex-col items-start justify-between gap-6 rounded-[1.75rem] bg-[var(--sand)] p-7 sm:flex-row sm:items-center sm:p-10">
-          <div>
-            <p className="font-serif text-2xl">Stay part of the story.</p>
-            <p className="mt-2 text-sm text-[var(--muted)]">Alumni profiles and stories will appear here as they are reviewed and published.</p>
+        {alumni.length ? (
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {alumni.map((alumnus) => <PublicAlumniCard alumnus={alumnus} key={alumnus.id} />)}
           </div>
-          <span className="rounded-full border border-[var(--line)] bg-white/70 px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">Stories coming soon</span>
-        </div>
+        ) : (
+          <div className="mt-10 rounded-[1.75rem] bg-[var(--sand)] p-7 sm:p-10">
+            <p className="font-serif text-2xl">The first stories are on their way.</p>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">
+              Alumni profiles will appear here after the administrator marks them as published and confirms consent.
+            </p>
+          </div>
+        )}
+        {alumni.length > 0 ? (
+          <div className="mt-9 text-center">
+            <Link className="inline-flex rounded-full border border-[var(--line)] bg-white px-5 py-3 text-sm font-semibold text-[var(--maroon)] transition hover:border-[var(--maroon)]" href="/alumni">
+              Explore the full alumni directory <span aria-hidden="true" className="ml-2">→</span>
+            </Link>
+          </div>
+        ) : null}
       </section>
 
       <footer className="border-t border-[var(--line)] px-6 py-7 text-center text-xs text-[var(--muted)] sm:px-10">

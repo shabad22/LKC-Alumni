@@ -42,9 +42,8 @@ export default async function SignInPage({
                 Set `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, and `ADMIN_EMAILS` in `.env.local` before using admin authentication.
               </div>
             ) : null}
-            <AuthForm mode="sign-in" configured={configured} />
-            <p className="mt-7 text-sm text-[var(--muted)]">First-time admin? <Link href="/sign-up" className="font-semibold text-[var(--maroon)] hover:underline">Set up the first account</Link></p>
-            <p className="mt-8 text-xs leading-5 text-[var(--muted)]">New accounts are restricted to the email addresses listed in the server-side `ADMIN_EMAILS` setting.</p>
+            <AuthForm configured={configured} />
+            <p className="mt-7 text-sm text-[var(--muted)]">Administrator account creation is closed. Sign in with the existing admin account.</p>
           </div>
         </section>
       </div>

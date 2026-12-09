@@ -148,6 +148,8 @@ async function syncMedia(
 }
 
 function refreshAdminPaths(id?: string) {
+  revalidatePath("/");
+  revalidatePath("/alumni");
   revalidatePath("/admin");
   revalidatePath("/admin/alumni");
   if (id) {
