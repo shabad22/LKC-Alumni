@@ -57,4 +57,10 @@ The Lyallpur Khalsa College alumni website, built with Next.js App Router, Bette
 - Initial SQL migration in `src/db/migrations`.
 - `.env.example` for local and deployment configuration.
 
-Alumni CRUD, CSV import, and media editing are planned for Phase 2.
+## Phase 2 admin features
+
+- Search and filter alumni by name, department, batch, designation, and location.
+- Create, edit, preview, publish, archive, and delete profiles. Publishing requires consent to be marked as granted.
+- Add Google Drive photo, video, and voice/audio links. Media stays in Drive; the website stores the links.
+- Preview Drive media where the link format supports embedding, with a fallback to open it in Drive.
+- Import the alumni spreadsheet as a CSV. The import preview validates rows and links, highlights duplicates and missing details, and supports skipping, updating, or importing duplicates separately. Imported profiles start as drafts.

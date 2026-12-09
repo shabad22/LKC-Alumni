@@ -52,6 +52,7 @@ export const auth = betterAuth({
           }
 
           const { adminSetupCode: _adminSetupCode, ...safeUser } = newUser;
+          void _adminSetupCode;
           return { data: safeUser };
         },
       },

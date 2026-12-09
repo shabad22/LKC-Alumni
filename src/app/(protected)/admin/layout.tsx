@@ -22,9 +22,9 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
       <div className="mx-auto grid max-w-7xl gap-8 px-5 py-8 sm:px-8 lg:grid-cols-[13rem_1fr] lg:py-10">
         <aside>
           <nav className="flex gap-2 overflow-x-auto lg:flex-col" aria-label="Admin navigation">
-            <Link className="whitespace-nowrap rounded-xl bg-[var(--maroon)] px-4 py-3 text-sm font-semibold text-white" href="/admin">Overview</Link>
-            <span className="whitespace-nowrap rounded-xl px-4 py-3 text-sm text-[var(--muted)]">Alumni records <span className="text-xs">· Phase 2</span></span>
-            <span className="whitespace-nowrap rounded-xl px-4 py-3 text-sm text-[var(--muted)]">Media links <span className="text-xs">· Phase 2</span></span>
+            <Link className="whitespace-nowrap rounded-xl px-4 py-3 text-sm font-medium text-[var(--muted)] transition hover:bg-white hover:text-[var(--maroon)]" href="/admin">Overview</Link>
+            <Link className="whitespace-nowrap rounded-xl px-4 py-3 text-sm font-medium text-[var(--muted)] transition hover:bg-white hover:text-[var(--maroon)]" href="/admin/alumni">Alumni records</Link>
+            <Link className="whitespace-nowrap rounded-xl px-4 py-3 text-sm font-medium text-[var(--muted)] transition hover:bg-white hover:text-[var(--maroon)]" href="/admin/import">Import CSV</Link>
           </nav>
         </aside>
         <main className="min-w-0">{children}</main>

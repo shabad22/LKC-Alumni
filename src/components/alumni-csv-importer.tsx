@@ -1,0 +1,131 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState } from "react";
+import {
+  importAlumniCsv,
+  previewAlumniCsv,
+  type ImportPreviewState,
+  type ImportResultState,
+} from "@/app/(protected)/admin/import/actions";
+
+const emptyPreview: ImportPreviewState = {};
+const emptyResult: ImportResultState = {};
+
+export function AlumniCsvImporter() {
+  const [preview, previewAction, isPreviewing] = useActionState(previewAlumniCsv, emptyPreview);
+  const [result, importAction, isImporting] = useActionState(importAlumniCsv, emptyResult);
+  const rows = preview.rows ?? [];
+  const importableCount = rows.filter((row) => row.errors.length === 0).length;
+
+  return (
+    <div className="space-y-8">
+      <section className="rounded-2xl border border-[var(--line)] bg-white p-6 sm:p-8">
+        <h2 className="font-serif text-2xl">Choose the spreadsheet CSV</h2>
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--muted)]">
+          Use the CSV export with the columns `S No.`, `Name`, `Batch Year`, `Department`, `Location`, `Designation`, `Video Link`, and `Photo Link`. Rows with missing optional details can still be imported as drafts.
+        </p>
+        <form action={previewAction} className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end">
+          <label className="block flex-1 text-sm font-medium">
+            CSV file (up to 400 KB)
+            <input
+              accept=".csv,text/csv"
+              className="mt-2 block w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-4 py-3 text-sm file:mr-4 file:rounded-full file:border-0 file:bg-[var(--maroon)] file:px-4 file:py-2 file:text-xs file:font-semibold file:text-white"
+              name="file"
+              required
+              type="file"
+            />
+          </label>
+          <button
+            className="rounded-full bg-[var(--maroon)] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[var(--maroon-dark)] disabled:opacity-50"
+            disabled={isPreviewing}
+            type="submit"
+          >
+            {isPreviewing ? "Reading CSV…" : "Preview import"}
+          </button>
+        </form>
+        {preview.error ? <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">{preview.error}</p> : null}
+      </section>
+
+      {preview.rows ? (
+        <section className="rounded-2xl border border-[var(--line)] bg-white p-6 sm:p-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--maroon)]">Import preview</p>
+              <h2 className="mt-2 font-serif text-3xl">{rows.length} spreadsheet rows</h2>
+              <p className="mt-2 text-sm text-[var(--muted)]">{preview.validCount} rows can be imported; {preview.duplicateCount} possible duplicates need a policy.</p>
+            </div>
+            <Link href="/admin/alumni" className="text-sm font-semibold text-[var(--maroon)] hover:underline">Return to alumni records</Link>
+          </div>
+
+          {preview.missingHeaders?.length ? (
+            <p className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
+              These optional columns were not found and will import as blank: {preview.missingHeaders.join(", ")}.
+            </p>
+          ) : null}
+
+          <div className="mt-6 overflow-x-auto rounded-xl border border-[var(--line)]">
+            <table className="w-full min-w-[850px] border-collapse text-left text-sm">
+              <thead className="bg-[var(--paper)] text-xs uppercase tracking-[0.1em] text-[var(--muted)]">
+                <tr>
+                  <th className="px-4 py-3">CSV row</th>
+                  <th className="px-4 py-3">Alumnus</th>
+                  <th className="px-4 py-3">Department / batch</th>
+                  <th className="px-4 py-3">Links</th>
+                  <th className="px-4 py-3">Review</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.rowNumber} className="border-t border-[var(--line)] align-top">
+                    <td className="px-4 py-4 text-[var(--muted)]">{row.rowNumber}</td>
+                    <td className="px-4 py-4">
+                      <p className="font-semibold">{row.name || "Name missing"}</p>
+                      <p className="mt-1 text-xs text-[var(--muted)]">{row.designation || "No designation"}</p>
+                    </td>
+                    <td className="px-4 py-4">
+                      <p>{row.department || "Department blank"}</p>
+                      <p className="mt-1 text-xs text-[var(--muted)]">{row.batchLabel || "Batch blank"}</p>
+                    </td>
+                    <td className="px-4 py-4 text-xs text-[var(--muted)]">
+                      {row.photoLink ? <p>Photo link included</p> : <p>No photo link</p>}
+                      {row.videoLink ? <p className="mt-1">Video link included</p> : <p className="mt-1">No video link</p>}
+                    </td>
+                    <td className="max-w-sm px-4 py-4">
+                      {row.duplicate ? <p className="mb-2 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">{row.duplicate === "existing" ? "Matches an existing record" : "Repeated in this file"}</p> : null}
+                      {row.errors.length ? <ul className="space-y-1 text-xs text-red-800">{row.errors.map((error) => <li key={error}>• {error}</li>)}</ul> : null}
+                      {row.warnings.length ? <ul className="space-y-1 text-xs text-[var(--muted)]">{row.warnings.map((warning) => <li key={warning}>• {warning}</li>)}</ul> : null}
+                      {!row.errors.length && !row.warnings.length && !row.duplicate ? <span className="text-xs font-semibold text-emerald-800">Ready as draft</span> : null}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <form action={importAction} className="mt-6 flex flex-col gap-5 rounded-2xl bg-[var(--paper)] p-5 sm:flex-row sm:items-end sm:justify-between">
+            <input name="csvText" type="hidden" value={preview.csvText ?? ""} />
+            <label className="block text-sm font-medium">
+              How should duplicates be handled?
+              <select className="mt-2 block w-full rounded-xl border border-[var(--line)] bg-white px-4 py-3" defaultValue="skip" name="duplicatePolicy">
+                <option value="skip">Skip duplicates (recommended)</option>
+                <option value="update">Update matching records with nonblank spreadsheet values</option>
+                <option value="separate">Import as separate records</option>
+              </select>
+            </label>
+            <button
+              className="rounded-full bg-[var(--maroon)] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[var(--maroon-dark)] disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={isImporting || importableCount === 0}
+              type="submit"
+            >
+              {isImporting ? "Importing…" : `Import ${importableCount} eligible rows`}
+            </button>
+          </form>
+
+          {result.error ? <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">{result.error}</p> : null}
+          {result.message ? <p className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-900" role="status">{result.message} <Link className="font-semibold underline" href="/admin/alumni?status=draft">Review drafts</Link></p> : null}
+        </section>
+      ) : null}
+    </div>
+  );
+}
