@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AdminSignOut } from "@/components/admin-sign-out";
+import { CollegeBrand } from "@/components/college-brand";
 import { requireAdmin } from "@/lib/require-admin";
 
 export default async function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -9,13 +10,10 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
     <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
       <header className="border-b border-[var(--line)] bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-5 py-4 sm:px-8">
-          <Link href="/admin" className="flex items-center gap-3">
-            <span className="flex size-10 items-center justify-center rounded-full bg-[var(--maroon)] text-xs font-bold text-white">LKC</span>
-            <span>
-              <span className="block text-sm font-semibold">Alumni administration</span>
-              <span className="block max-w-[13rem] truncate text-xs text-[var(--muted)]">Signed in as {admin.email}</span>
-            </span>
-          </Link>
+          <div className="flex min-w-0 items-center gap-3">
+            <CollegeBrand href="/admin" subtitle="Alumni administration" />
+            <span className="hidden max-w-[13rem] truncate border-l border-[var(--line)] pl-3 text-xs text-[var(--muted)] sm:block">Signed in as {admin.email}</span>
+          </div>
           <AdminSignOut />
         </div>
       </header>

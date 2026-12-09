@@ -1,27 +1,14 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { CollegeBrand } from "@/components/college-brand";
+import { HistoryTimeline } from "@/components/history-timeline";
 import { PublicAlumniCard } from "@/components/public-alumni-card";
 import { getPublishedAlumniRecords } from "@/lib/alumni-data";
 
-const pillars = [
-  {
-    number: "01",
-    title: "Find your people",
-    description:
-      "Explore a growing directory of graduates, departments, and batches from across the LKC community.",
-  },
-  {
-    number: "02",
-    title: "Share the journey",
-    description:
-      "Hear alumni describe the people, choices, and experiences that shaped their lives after college.",
-  },
-  {
-    number: "03",
-    title: "Stay connected",
-    description:
-      "Keep the bond with Lyallpur Khalsa College alive and make it easier for alumni to reconnect.",
-  },
+const communityValues = [
+  { number: "01", title: "Learning for life", text: "A tradition of education that prepares people to contribute wherever their paths lead." },
+  { number: "02", title: "Service with purpose", text: "A community shaped by responsibility, compassion, and a belief in shared progress." },
+  { number: "03", title: "Belonging across borders", text: "From Lyallpur to Jalandhar and across the world, the LKC connection travels with its people." },
 ];
 
 export default async function Home() {
@@ -30,131 +17,174 @@ export default async function Home() {
 
   return (
     <main className="min-h-screen overflow-hidden bg-[var(--paper)] text-[var(--ink)]">
-      <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-6 sm:px-10">
-        <Link href="/" className="flex items-center gap-3" aria-label="LKC Alumni home">
-          <span className="flex size-11 items-center justify-center rounded-full bg-[var(--maroon)] text-sm font-bold tracking-wide text-white">
-            LKC
-          </span>
-          <span className="leading-tight">
-            <span className="block text-sm font-semibold">Lyallpur Khalsa College</span>
-            <span className="block text-xs text-[var(--muted)]">Alumni community</span>
-          </span>
-        </Link>
-        <nav className="flex items-center gap-5 text-sm font-medium sm:gap-8" aria-label="Main navigation">
-          <a href="#community" className="hidden transition hover:text-[var(--maroon)] sm:inline">Our community</a>
-          <a href="#stories" className="hidden transition hover:text-[var(--maroon)] sm:inline">Alumni stories</a>
-          <Link href="/sign-in" className="rounded-full border border-[var(--line)] px-4 py-2.5 transition hover:border-[var(--maroon)] hover:text-[var(--maroon)]">
-            Admin sign in
-          </Link>
-        </nav>
+      <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-white/90 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-5 py-3 sm:px-8">
+          <CollegeBrand />
+          <nav className="hidden items-center gap-7 text-sm font-semibold text-[var(--muted)] md:flex" aria-label="Main navigation">
+            <Link className="transition hover:text-[var(--blue)]" href="/history">Our history</Link>
+            <a className="transition hover:text-[var(--blue)]" href="#community">Our values</a>
+            <a className="transition hover:text-[var(--blue)]" href="#stories">Alumni stories</a>
+            <Link className="rounded-full bg-[var(--blue)] px-5 py-2.5 text-white transition hover:bg-[var(--maroon-dark)]" href="/sign-in">Admin sign in</Link>
+          </nav>
+          <Link className="rounded-full bg-[var(--blue)] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[var(--maroon-dark)] md:hidden" href="/alumni">Alumni</Link>
+        </div>
       </header>
 
-      <section className="relative mx-auto grid w-full max-w-7xl gap-12 px-6 pb-24 pt-12 sm:px-10 sm:pb-32 sm:pt-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-        <div className="absolute -right-36 -top-8 size-[28rem] rounded-full bg-[var(--gold-wash)] blur-3xl" aria-hidden="true" />
-        <div className="relative z-10 max-w-3xl">
-          <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white/70 px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--maroon)]">
-            <span className="size-2 rounded-full bg-[var(--gold)]" />
-            One college. Many journeys.
-          </p>
-          <h1 className="max-w-3xl text-5xl font-semibold leading-[1.05] tracking-[-0.045em] sm:text-7xl">
-            The LKC story is still being <span className="font-serif italic font-normal text-[var(--maroon)]">written.</span>
-          </h1>
-          <p className="mt-7 max-w-xl text-lg leading-8 text-[var(--muted)]">
-            A home for the people, memories, and stories that connect Lyallpur Khalsa College alumni across generations and around the world.
-          </p>
-          <div className="mt-9 flex flex-wrap items-center gap-4">
-            <Link href="#community" className="rounded-full bg-[var(--maroon)] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_30px_-14px_rgba(111,31,49,0.65)] transition hover:-translate-y-0.5 hover:bg-[var(--maroon-dark)]">
-              Explore the community <span aria-hidden="true">↗</span>
-            </Link>
-            <Link href="#stories" className="rounded-full px-5 py-3.5 text-sm font-semibold text-[var(--ink)] transition hover:bg-white">
-              Discover alumni stories <span aria-hidden="true">↓</span>
-            </Link>
-          </div>
-          <p className="mt-12 border-l-2 border-[var(--gold)] pl-4 font-serif text-lg italic text-[var(--muted)]">
-            “The friendships and lessons we carry from college travel with us.”
-          </p>
-        </div>
-
-        <div className="relative mx-auto w-full max-w-lg lg:ml-auto">
-          <div className="absolute -left-7 top-14 h-64 w-52 rotate-[-8deg] rounded-[2rem] border border-[var(--gold)]/50 bg-[var(--gold-wash)]" aria-hidden="true" />
-          <div className="relative min-h-[26rem] overflow-hidden rounded-[2rem] bg-[var(--maroon)] p-8 text-white shadow-[0_30px_80px_-38px_rgba(65,25,35,0.6)] sm:min-h-[31rem] sm:p-10">
-            <div className="absolute -right-14 -top-14 size-64 rounded-full border border-white/15" aria-hidden="true" />
-            <div className="absolute -right-1 top-8 size-44 rounded-full border border-white/10" aria-hidden="true" />
-            <div className="absolute -bottom-24 -left-16 size-72 rounded-full bg-[var(--maroon-dark)]" aria-hidden="true" />
-            <div className="relative flex h-full min-h-[22rem] flex-col justify-between sm:min-h-[23rem]">
-              <div className="flex items-start justify-between">
-                <span className="text-xs font-semibold uppercase tracking-[0.22em] text-white/65">The alumni archive</span>
-                <span className="font-serif text-4xl italic text-[var(--gold-light)]">∞</span>
-              </div>
-              <div className="my-12">
-                <p className="font-serif text-4xl leading-tight sm:text-5xl">A lifetime of connection.</p>
-                <p className="mt-5 max-w-xs text-sm leading-6 text-white/70">Every graduate adds a new chapter to the LKC story.</p>
-              </div>
-              <div className="flex items-end justify-between border-t border-white/20 pt-5">
-                <div>
-                  <p className="text-xs uppercase tracking-[0.18em] text-white/55">Rooted in</p>
-                  <p className="mt-1 text-lg font-semibold">Jalandhar, Punjab</p>
-                </div>
-                <span className="text-3xl text-[var(--gold-light)]" aria-hidden="true">✳</span>
-              </div>
+      <section className="relative isolate overflow-hidden bg-[var(--blue-deep)] text-white">
+        <div className="pointer-events-none absolute -right-40 -top-56 size-[42rem] rounded-full border border-white/10" />
+        <div className="pointer-events-none absolute -right-14 -top-28 size-[30rem] rounded-full border border-white/10" />
+        <div className="pointer-events-none absolute -bottom-48 left-[42%] size-[30rem] rounded-full bg-[var(--blue)]/25 blur-3xl" />
+        <div className="relative mx-auto grid max-w-7xl gap-14 px-6 py-16 sm:px-10 sm:py-24 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:py-28">
+          <div className="max-w-3xl">
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/85">
+              <span className="size-2 rounded-full bg-[var(--saffron)]" />
+              A legacy carried forward
+            </p>
+            <h1 className="mt-7 font-serif text-5xl leading-[1.05] tracking-[-0.035em] sm:text-7xl">
+              From Lyallpur<br />
+              <span className="italic text-[var(--gold-light)]">to Jalandhar.</span>
+            </h1>
+            <p className="mt-7 max-w-2xl text-base leading-8 text-white/75 sm:text-lg">
+              A college changes its address. Its people carry the story forward. Discover the history and alumni community of Lyallpur Khalsa College.
+            </p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Link className="rounded-full bg-[var(--saffron)] px-6 py-3.5 text-sm font-bold text-[var(--blue-deep)] shadow-[0_12px_35px_-18px_rgba(245,134,52,0.9)] transition hover:-translate-y-0.5 hover:bg-[var(--gold-light)]" href="/alumni">
+                Meet the alumni <span aria-hidden="true" className="ml-1">↗</span>
+              </Link>
+              <Link className="rounded-full border border-white/30 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10" href="/history">
+                Explore our history
+              </Link>
             </div>
+            <p className="mt-10 max-w-xl border-l-2 border-[var(--saffron)] pl-4 text-sm leading-6 text-white/60">
+              Khalsa High School began in Lyallpur in 1908. After Partition, the college made a new home in Jalandhar.
+            </p>
           </div>
-          <div className="absolute -bottom-5 -right-2 rounded-2xl border border-[var(--line)] bg-white px-5 py-4 shadow-lg sm:-right-8">
-            <p className="font-serif text-2xl text-[var(--maroon)]">Since 1908</p>
-            <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-[var(--muted)]">Learning. Leading. Belonging.</p>
+
+          <div className="relative mx-auto w-full max-w-xl lg:ml-auto">
+            <div className="absolute -inset-4 rotate-2 rounded-[2rem] border border-[var(--saffron)]/45" />
+            <div className="relative overflow-hidden rounded-[1.75rem] border border-white/15 bg-white/[0.07] p-6 shadow-2xl backdrop-blur-sm sm:p-9">
+              <div className="flex items-start justify-between gap-6">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/55">The beginning</p>
+                  <p className="mt-3 font-serif text-8xl leading-none tracking-[-0.06em] text-[var(--gold-light)] sm:text-9xl">1908</p>
+                </div>
+                <span className="mt-2 rounded-full border border-[var(--saffron)]/60 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.17em] text-[var(--gold-light)]">Lyallpur</span>
+              </div>
+              <div className="my-8 h-px bg-white/20" />
+              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-5">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/50">A school</p>
+                  <p className="mt-1 font-serif text-2xl">Khalsa High</p>
+                </div>
+                <span className="text-xl text-[var(--saffron)]" aria-hidden="true">→</span>
+                <div className="text-right">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/50">A college</p>
+                  <p className="mt-1 font-serif text-2xl">1924</p>
+                </div>
+              </div>
+              <div className="mt-8 rounded-2xl bg-[var(--saffron)] p-5 text-[var(--blue-deep)] sm:p-6">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.18em]">1947 · A journey across the border</p>
+                <p className="mt-2 font-serif text-2xl leading-tight">The library came with the college.</p>
+                <p className="mt-2 text-sm leading-6 text-[var(--blue-deep)]/75">Rebuilt in Jalandhar, its mission continued.</p>
+              </div>
+              <p className="mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-white/50">Lyallpur · now Faisalabad, Pakistan</p>
+            </div>
           </div>
         </div>
       </section>
 
-      <section id="community" className="border-y border-[var(--line)] bg-white/70">
-        <div className="mx-auto grid max-w-7xl gap-12 px-6 py-20 sm:px-10 lg:grid-cols-[0.75fr_1.25fr] lg:py-24">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--maroon)]">A shared legacy</p>
-            <h2 className="mt-5 max-w-md font-serif text-4xl leading-tight sm:text-5xl">College days become lifelong bonds.</h2>
+      <section className="border-b border-[var(--line)] bg-white">
+        <div className="mx-auto grid max-w-7xl gap-5 px-6 py-7 sm:grid-cols-3 sm:px-10">
+          {[
+            { year: "1908", label: "Khalsa High School founded" },
+            { year: "1924", label: "Khalsa College established" },
+            { year: "1947", label: "A new home in Jalandhar" },
+          ].map((item) => (
+            <div className="flex items-center gap-4 border-l-2 border-[var(--saffron)] pl-4" key={item.year}>
+              <span className="font-serif text-2xl font-bold text-[var(--blue)]">{item.year}</span>
+              <span className="text-sm font-medium text-[var(--muted)]">{item.label}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="history" className="scroll-mt-24 bg-[var(--paper)]">
+        <div className="mx-auto grid max-w-7xl gap-14 px-6 py-20 sm:px-10 sm:py-24 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+          <div className="lg:sticky lg:top-32 lg:self-start">
+            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--blue)]">A story in motion</p>
+            <h2 className="mt-4 max-w-lg font-serif text-4xl leading-tight sm:text-5xl">One institution.<br /><span className="text-[var(--blue)]">Two homes.</span></h2>
+            <p className="mt-6 max-w-lg text-sm leading-7 text-[var(--muted)] sm:text-base">
+              The college began in Lyallpur, now Faisalabad. In 1947, Partition forced it to move. Its people protected the library and records, brought them to Jalandhar, and started again.
+            </p>
+            <Link className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-[var(--blue)] hover:underline" href="/history">
+              Read the full history <span aria-hidden="true">→</span>
+            </Link>
+            <div className="mt-10 hidden rounded-[1.5rem] bg-[var(--blue-deep)] p-6 text-white lg:block">
+              <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-white/55">Lyallpur to Jalandhar</p>
+              <p className="mt-3 font-serif text-2xl">The books travelled.<br />The learning continued.</p>
+              <span className="mt-5 block h-1 w-16 rounded-full bg-[var(--saffron)]" />
+            </div>
           </div>
-          <div className="grid gap-8 sm:grid-cols-3">
-            {pillars.map((pillar) => (
-              <article key={pillar.number} className="border-t border-[var(--line)] pt-5">
-                <span className="font-serif text-sm italic text-[var(--gold)]">{pillar.number}</span>
-                <h3 className="mt-4 text-lg font-semibold">{pillar.title}</h3>
-                <p className="mt-3 text-sm leading-6 text-[var(--muted)]">{pillar.description}</p>
+          <div className="rounded-[1.75rem] border border-[var(--line)] bg-white p-6 shadow-[0_25px_70px_-55px_rgba(7,61,92,0.45)] sm:p-10">
+            <HistoryTimeline limit={3} />
+          </div>
+        </div>
+      </section>
+
+      <section id="community" className="scroll-mt-24 border-y border-[var(--line)] bg-white">
+        <div className="mx-auto max-w-7xl px-6 py-20 sm:px-10 sm:py-24">
+          <div className="max-w-2xl">
+            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--blue)]">What connects us</p>
+            <h2 className="mt-4 font-serif text-4xl leading-tight sm:text-5xl">A college education.<br />A lifelong sense of belonging.</h2>
+          </div>
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
+            {communityValues.map((value) => (
+              <article className="rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-6 sm:p-7" key={value.number}>
+                <span className="font-mono text-xs font-bold tracking-[0.18em] text-[var(--saffron)]">{value.number}</span>
+                <h3 className="mt-5 font-serif text-2xl">{value.title}</h3>
+                <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{value.text}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="stories" className="mx-auto max-w-7xl px-6 py-20 sm:px-10 sm:py-24">
+      <section id="stories" className="scroll-mt-24 mx-auto max-w-7xl px-6 py-20 sm:px-10 sm:py-24">
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--maroon)]">The LKC community</p>
-            <h2 className="mt-4 font-serif text-4xl sm:text-5xl">Alumni making their mark.</h2>
+            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--blue)]">The people who carry it forward</p>
+            <h2 className="mt-4 font-serif text-4xl sm:text-5xl">Meet the LKC alumni.</h2>
           </div>
-          <p className="max-w-md text-sm leading-6 text-[var(--muted)]">Meet the graduates carrying the LKC spirit into their communities, careers, and journeys around the world.</p>
+          <p className="max-w-md text-sm leading-6 text-[var(--muted)]">A growing circle of graduates, stories, and journeys that began at LKC.</p>
         </div>
         {alumni.length ? (
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {alumni.map((alumnus) => <PublicAlumniCard alumnus={alumnus} key={alumnus.id} />)}
           </div>
         ) : (
-          <div className="mt-10 rounded-[1.75rem] bg-[var(--sand)] p-7 sm:p-10">
+          <div className="mt-10 rounded-3xl border border-[var(--line)] bg-white p-8 sm:p-10">
             <p className="font-serif text-2xl">The first stories are on their way.</p>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">
-              Alumni profiles will appear here after the administrator marks them as published and confirms consent.
-            </p>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">Profiles appear here after the administrator confirms consent and publishes them.</p>
           </div>
         )}
         {alumni.length > 0 ? (
           <div className="mt-9 text-center">
-            <Link className="inline-flex rounded-full border border-[var(--line)] bg-white px-5 py-3 text-sm font-semibold text-[var(--maroon)] transition hover:border-[var(--maroon)]" href="/alumni">
+            <Link className="inline-flex rounded-full border border-[var(--line-strong)] bg-white px-5 py-3 text-sm font-bold text-[var(--blue)] transition hover:border-[var(--blue)]" href="/alumni">
               Explore the full alumni directory <span aria-hidden="true" className="ml-2">→</span>
             </Link>
           </div>
         ) : null}
       </section>
 
-      <footer className="border-t border-[var(--line)] px-6 py-7 text-center text-xs text-[var(--muted)] sm:px-10">
-        Lyallpur Khalsa College Alumni · Jalandhar, Punjab
+      <footer className="border-t border-[var(--line)] bg-white px-6 py-8 sm:px-10">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
+          <CollegeBrand subtitle="Learning · service · belonging" />
+          <div className="flex flex-wrap gap-5 text-xs font-semibold text-[var(--muted)]">
+            <Link className="hover:text-[var(--blue)]" href="/history">College history</Link>
+            <Link className="hover:text-[var(--blue)]" href="/alumni">Alumni directory</Link>
+            <Link className="hover:text-[var(--blue)]" href="/sign-in">Admin sign in</Link>
+          </div>
+        </div>
       </footer>
     </main>
   );

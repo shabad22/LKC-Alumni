@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CollegeBrand } from "@/components/college-brand";
 import { AuthForm } from "@/components/auth-form";
 import { isAuthConfigured } from "@/lib/admin-access";
 
@@ -16,13 +17,10 @@ export default async function SignInPage({
   return (
     <main className="flex min-h-screen items-center justify-center bg-[var(--paper)] px-5 py-12">
       <div className="grid w-full max-w-5xl overflow-hidden rounded-[2rem] border border-[var(--line)] bg-white shadow-[0_30px_90px_-55px_rgba(66,34,37,0.45)] lg:grid-cols-[0.9fr_1.1fr]">
-        <aside className="relative hidden flex-col justify-between overflow-hidden bg-[var(--maroon)] p-10 text-white lg:flex">
+        <aside className="relative hidden flex-col justify-between overflow-hidden bg-[var(--blue-deep)] p-10 text-white lg:flex">
           <div className="absolute -right-24 -top-20 size-80 rounded-full border border-white/15" />
           <div className="absolute -bottom-32 -left-16 size-80 rounded-full bg-[var(--maroon-dark)]" />
-          <Link href="/" className="relative flex items-center gap-3 text-sm font-semibold">
-            <span className="flex size-11 items-center justify-center rounded-full border border-white/25 font-bold">LKC</span>
-            <span>Lyallpur Khalsa College</span>
-          </Link>
+          <div className="relative"><CollegeBrand subtitle="Alumni administration" variant="dark" /></div>
           <div className="relative">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/60">Alumni administration</p>
             <h1 className="mt-5 font-serif text-5xl leading-tight">Keep the stories close.</h1>

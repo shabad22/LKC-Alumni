@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
+import { CollegeBrand } from "@/components/college-brand";
 import { getPublishedAlumniRecord } from "@/lib/alumni-data";
 import { driveEmbedUrl, driveImageUrl } from "@/lib/alumni-validation";
 
@@ -27,7 +28,7 @@ export default async function AlumniProfilePage({ params }: AlumniProfilePagePro
     <main className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
       <header className="border-b border-[var(--line)] bg-white/80">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-5 sm:px-10">
-          <Link className="text-sm font-semibold text-[var(--maroon)] hover:underline" href="/alumni">← All alumni</Link>
+          <CollegeBrand subtitle="Alumni community" />
           <Link className="rounded-full border border-[var(--line)] px-4 py-2 text-sm font-semibold hover:border-[var(--maroon)]" href="/sign-in">Admin sign in</Link>
         </div>
       </header>

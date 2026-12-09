@@ -118,7 +118,34 @@
 
 **Git commit / Git commit:** `5aa12d2` — `feat: publish alumni and close admin signup`
 
-## Phase 4 onward — Documentation template / ਫੇਜ਼ 4 ਤੋਂ ਅੱਗੇ — ਦਸਤਾਵੇਜ਼ੀ template
+## Phase 4 — College identity and history / ਫੇਜ਼ 4 — ਕਾਲਜ ਦੀ ਪਹਿਚਾਣ ਅਤੇ ਇਤਿਹਾਸ
+
+### Completed / ਮੁਕੰਮਲ ਕੰਮ
+
+- 🟩 **English:** Added the supplied college crest and applied its blue and saffron palette across the public site, sign-in page, and admin panel.
+  **ਪੰਜਾਬੀ:** ਦਿੱਤਾ ਹੋਇਆ ਕਾਲਜ crest ਜੋੜਿਆ ਅਤੇ ਇਸਦੇ blue ਤੇ saffron ਰੰਗ public site, sign-in page ਅਤੇ admin panel ਉੱਤੇ ਲਾਗੂ ਕੀਤੇ।
+- 🟩 **English:** Redesigned the home page with a Lyallpur-to-Jalandhar hero, historic milestones, college values, and the existing live alumni section.
+  **ਪੰਜਾਬੀ:** Home page ਨੂੰ Lyallpur-to-Jalandhar hero, ਇਤਿਹਾਸਕ milestones, ਕਾਲਜ ਦੇ values ਅਤੇ ਮੌਜੂਦਾ live alumni section ਨਾਲ redesign ਕੀਤਾ।
+- 🟩 **English:** Added `/history` with a timeline adapted from `History.docx`: school founded in Lyallpur in 1908, college established in 1924, relocation after Partition in 1947, graduate programmes resuming in 1948, and Guru Nanak Library in 1969.
+  **ਪੰਜਾਬੀ:** `History.docx` ਤੋਂ ਤਿਆਰ ਕੀਤੇ timeline ਨਾਲ `/history` ਜੋੜਿਆ: 1908 ਵਿੱਚ Lyallpur ਵਿਖੇ school, 1924 ਵਿੱਚ college, 1947 Partition ਤੋਂ ਬਾਅਦ Jalandhar ਆਉਣਾ, 1948 ਵਿੱਚ graduation programmes ਮੁੜ ਸ਼ੁਰੂ ਅਤੇ 1969 ਵਿੱਚ Guru Nanak Library।
+- 🟩 **English:** Kept 1908 as the school’s beginning and 1924 as the college’s establishment, as confirmed by the owner.
+  **ਪੰਜਾਬੀ:** ਮਾਲਕ ਦੀ ਪੁਸ਼ਟੀ ਅਨੁਸਾਰ 1908 ਨੂੰ school ਦੀ ਸ਼ੁਰੂਆਤ ਅਤੇ 1924 ਨੂੰ college ਦੀ ਸਥਾਪਨਾ ਵਜੋਂ ਵੱਖ ਰੱਖਿਆ।
+
+### Owner checks / ਤੁਹਾਡੇ ਵੱਲੋਂ ਜਾਂਚ
+
+1. 🟧 **English:** Open the home page, `/history`, `/alumni`, the admin sign-in page, and the admin panel. Confirm the crest and blue/saffron styling appear consistently.
+   **ਪੰਜਾਬੀ:** Home page, `/history`, `/alumni`, admin sign-in page ਅਤੇ admin panel ਖੋਲ੍ਹੋ। ਵੇਖੋ ਕਿ crest ਅਤੇ blue/saffron styling ਹਰ ਥਾਂ ਇਕੋ ਜਿਹੀ ਹੈ।
+2. 🟧 **English:** Review the historical timeline dates and wording; confirm Lyallpur is identified as present-day Faisalabad and Jalandhar as the college’s post-Partition home.
+   **ਪੰਜਾਬੀ:** Timeline ਦੀਆਂ ਤਾਰੀਖਾਂ ਅਤੇ ਲਿਖਤ ਚੈੱਕ ਕਰੋ; ਵੇਖੋ ਕਿ Lyallpur ਨੂੰ ਅੱਜ ਦੇ Faisalabad ਅਤੇ Jalandhar ਨੂੰ Partition ਤੋਂ ਬਾਅਦ ਕਾਲਜ ਦੇ ਨਵੇਂ ਘਰ ਵਜੋਂ ਦਿਖਾਇਆ ਹੈ।
+3. 🟧 **English:** Check the layout on desktop and mobile, and confirm the crest remains legible at its displayed size.
+   **ਪੰਜਾਬੀ:** Desktop ਅਤੇ mobile ਉੱਤੇ layout ਚੈੱਕ ਕਰੋ ਅਤੇ ਵੇਖੋ ਕਿ ਦਿੱਤੇ ਆਕਾਰ ਉੱਤੇ crest ਸਾਫ਼ ਦਿਖਦਾ ਹੈ।
+
+**Checks completed / ਕੀਤੀਆਂ ਜਾਂਚਾਂ:** `npm run build` and `npm run lint` passed. Production HTTP checks returned home `200`, history `200`, directory `200`, alumni profile `200`, and logo PNG `200`.
+**ਕੀਤੀਆਂ ਜਾਂਚਾਂ:** `npm run build` ਅਤੇ `npm run lint` ਸਫਲ ਰਹੇ। Production HTTP checks ਵਿੱਚ home `200`, history `200`, directory `200`, alumni profile `200` ਅਤੇ logo PNG `200` ਮਿਲੇ।
+
+**Git commit / Git commit:** Recorded in the Phase 4 implementation commit.
+
+## Phase 5 onward — Documentation template / ਫੇਜ਼ 5 ਤੋਂ ਅੱਗੇ — ਦਸਤਾਵੇਜ਼ੀ template
 
 For every next phase, add a section with both languages and keep the same colors:  
 ਹਰ ਅਗਲੇ ਫੇਜ਼ ਲਈ ਦੋਵਾਂ ਭਾਸ਼ਾਵਾਂ ਵਿੱਚ section ਜੋੜੋ ਅਤੇ ਇਹੀ colors ਵਰਤੋ:

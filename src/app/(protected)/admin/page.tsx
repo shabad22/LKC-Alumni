@@ -19,7 +19,7 @@ export default async function AdminPage() {
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--maroon)]">Foundation</p>
           <h1 className="mt-3 font-serif text-4xl sm:text-5xl">Admin overview</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--muted)]">Your private workspace for the LKC Alumni directory. Record management and spreadsheet import are the next build phase.</p>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--muted)]">Your private workspace for alumni records, spreadsheet imports, and published stories from the LKC community.</p>
         </div>
         <span className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800"><span className="size-2 rounded-full bg-emerald-500" /> Admin access active</span>
       </div>
