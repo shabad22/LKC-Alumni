@@ -1,6 +1,6 @@
 # Phase 5 — Alumni Spotlight and Sourced Profiles / ਫੇਜ਼ 5 — ਅਲੂਮਨੀ ਸਪੌਟਲਾਈਟ ਅਤੇ ਸਰੋਤਾਂ ਵਾਲੇ ਪ੍ਰੋਫ਼ਾਈਲ
 
-**Date / ਮਿਤੀ:** 9 December 2026  
+**Date / ਮਿਤੀ:** 9 December 2026
 **Goal / ਮਕਸਦ:** Use the Alumni Meet deck and college documentary to add a polished alumni spotlight experience, traceable profile sources, and carefully reviewed alumni records.
 
 ## Completed / ਮੁਕੰਮਲ
@@ -29,5 +29,5 @@
 4. 🟧 **English:** Confirm each bundled portrait is the correct person and that the college has permission to display it. Replace a portrait with a Drive URL if the provided photo should not be used publicly.
    **ਪੰਜਾਬੀ:** ਹਰ bundled portrait ਸਹੀ ਵਿਅਕਤੀ ਦੀ ਹੈ ਅਤੇ ਕਾਲਜ ਕੋਲ ਉਹ ਦਿਖਾਉਣ ਦੀ ਮਨਜ਼ੂਰੀ ਹੈ, ਇਹ ਪੱਕਾ ਕਰੋ। ਜੇ ਦਿੱਤੀ photo ਜਨਤਕ ਤੌਰ ਉੱਤੇ ਵਰਤਣੀ ਨਹੀਂ, ਤਾਂ ਉਸਨੂੰ Drive URL ਨਾਲ ਬਦਲੋ।
 
-**Database operation / Database ਕਾਰਵਾਈ:** Additive migration applied; 9 draft profiles inserted; 0 existing matches skipped on the first import.  
-**Git commit / Git commit:** To be recorded after the phase commit.
+**Database operation / Database ਕਾਰਵਾਈ:** Additive migration applied; 9 draft profiles inserted; 0 existing matches skipped on the first import.
+**Git commit / Git commit:** `286072c` — `feat: add sourced alumni spotlights`
