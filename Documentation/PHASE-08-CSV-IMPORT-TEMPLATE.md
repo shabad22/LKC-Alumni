@@ -22,4 +22,4 @@
 
 - 🟩 **English:** Template headers were matched against the import parser. `npm run build` and `npm run lint` both passed. Live download and an actual CSV import remain owner checks.
   **ਪੰਜਾਬੀ:** Template headers ਨੂੰ import parser ਨਾਲ ਮਿਲਾਇਆ ਗਿਆ। `npm run build` ਅਤੇ `npm run lint` ਦੋਵੇਂ ਸਫਲ ਰਹੇ। Live download ਅਤੇ ਅਸਲ CSV import ਤੁਹਾਡੇ ਵੱਲੋਂ ਜਾਂਚਣੇ ਬਾਕੀ ਹਨ।
-- 🟩 **Git commit / Git commit:** Pending.
+- 🟩 **Git commit / Git commit:** `c80a0ba` — `feat: add downloadable alumni import template`
