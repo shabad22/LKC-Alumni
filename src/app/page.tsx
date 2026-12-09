@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { CollegeBrand } from "@/components/college-brand";
 import { HistoryTimeline } from "@/components/history-timeline";
 import { PublicAlumniCard } from "@/components/public-alumni-card";
+import { PublicHeader } from "@/components/public-header";
 import { getPublishedAlumniRecords } from "@/lib/alumni-data";
 
 const communityValues = [
@@ -17,18 +18,7 @@ export default async function Home() {
 
   return (
     <main className="min-h-screen overflow-hidden bg-[var(--paper)] text-[var(--ink)]">
-      <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-white/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-5 py-3 sm:px-8">
-          <CollegeBrand />
-          <nav className="hidden items-center gap-7 text-sm font-semibold text-[var(--muted)] md:flex" aria-label="Main navigation">
-            <Link className="transition hover:text-[var(--blue)]" href="/history">Our history</Link>
-            <a className="transition hover:text-[var(--blue)]" href="#community">Our values</a>
-            <a className="transition hover:text-[var(--blue)]" href="#stories">Alumni stories</a>
-            <Link className="rounded-full bg-[var(--blue)] px-5 py-2.5 text-white transition hover:bg-[var(--maroon-dark)]" href="/sign-in">Admin sign in</Link>
-          </nav>
-          <Link className="rounded-full bg-[var(--blue)] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[var(--maroon-dark)] md:hidden" href="/alumni">Alumni</Link>
-        </div>
-      </header>
+      <PublicHeader />
 
       <section className="relative isolate overflow-hidden bg-[var(--blue-deep)] text-white">
         <div className="pointer-events-none absolute -right-40 -top-56 size-[42rem] rounded-full border border-white/10" />

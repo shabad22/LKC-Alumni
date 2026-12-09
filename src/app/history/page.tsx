@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CollegeBrand } from "@/components/college-brand";
 import { HistoryTimeline } from "@/components/history-timeline";
+import { PublicHeader } from "@/components/public-header";
 
 export const metadata: Metadata = {
   title: "Our history",
@@ -11,12 +12,7 @@ export const metadata: Metadata = {
 export default function CollegeHistoryPage() {
   return (
     <main className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
-      <header className="border-b border-[var(--line)] bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-5 py-3 sm:px-8">
-          <CollegeBrand />
-          <Link className="rounded-full bg-[var(--blue)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--maroon-dark)]" href="/alumni">Meet the alumni</Link>
-        </div>
-      </header>
+      <PublicHeader />
       <section className="relative overflow-hidden bg-[var(--blue-deep)] text-white">
         <div className="pointer-events-none absolute -right-28 -top-48 size-[35rem] rounded-full border border-white/10" />
         <div className="relative mx-auto max-w-7xl px-6 py-16 sm:px-10 sm:py-24">

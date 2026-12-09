@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
-import { CollegeBrand } from "@/components/college-brand";
+import { PublicHeader } from "@/components/public-header";
 import { getPublishedAlumniRecord } from "@/lib/alumni-data";
 import { driveEmbedUrl, driveImageUrl } from "@/lib/alumni-validation";
 
@@ -26,12 +25,7 @@ export default async function AlumniProfilePage({ params }: AlumniProfilePagePro
 
   return (
     <main className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
-      <header className="border-b border-[var(--line)] bg-white/80">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-5 sm:px-10">
-          <CollegeBrand subtitle="Alumni community" />
-          <Link className="rounded-full border border-[var(--line)] px-4 py-2 text-sm font-semibold hover:border-[var(--maroon)]" href="/sign-in">Admin sign in</Link>
-        </div>
-      </header>
+      <PublicHeader />
       <article className="mx-auto max-w-5xl px-6 py-12 sm:px-10 sm:py-16">
         <div className="grid gap-9 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:items-center">
           <div className="relative mx-auto aspect-[4/3] w-full max-w-md overflow-hidden rounded-[2rem] bg-[var(--maroon)] text-white">

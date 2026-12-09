@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { connection } from "next/server";
-import { CollegeBrand } from "@/components/college-brand";
 import { PublicAlumniCard } from "@/components/public-alumni-card";
+import { PublicHeader } from "@/components/public-header";
 import { getPublishedAlumniRecords } from "@/lib/alumni-data";
 
 export const metadata: Metadata = { title: "Alumni community" };
@@ -13,12 +12,7 @@ export default async function AlumniDirectoryPage() {
 
   return (
     <main className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
-      <header className="border-b border-[var(--line)] bg-white/80">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-5 sm:px-10">
-          <CollegeBrand />
-          <Link className="rounded-full border border-[var(--line)] px-4 py-2 text-sm font-semibold hover:border-[var(--maroon)]" href="/sign-in">Admin sign in</Link>
-        </div>
-      </header>
+      <PublicHeader />
       <section className="mx-auto max-w-7xl px-6 py-14 sm:px-10 sm:py-20">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--maroon)]">One college. Many journeys.</p>
         <h1 className="mt-4 max-w-3xl font-serif text-5xl leading-tight sm:text-6xl">The LKC alumni community</h1>
