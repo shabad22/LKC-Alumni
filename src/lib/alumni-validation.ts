@@ -79,7 +79,10 @@ export function driveEmbedUrl(value: string) {
 }
 
 export function driveImageUrl(value: string) {
-  if (value.startsWith("/alumni-photos/")) return value;
+  if (value.startsWith("/alumni-photos/")) {
+    const filename = value.slice("/alumni-photos/".length);
+    return `/api/alumni-photo/${encodeURIComponent(filename)}`;
+  }
   if (!isGoogleDriveUrl(value)) return null;
 
   try {

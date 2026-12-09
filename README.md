@@ -46,7 +46,7 @@ The Lyallpur Khalsa College alumni website, built with Next.js App Router, Bette
    npm run dev
    ```
 
-5. Open [http://localhost:3000](http://localhost:3000). Create an approved admin account at `/sign-up` with an email in `ADMIN_EMAILS` and the bootstrap code. Repeat for the approved admins you need during setup, then remove `ADMIN_SETUP_CODE` from `.env.local` and restart the app. Admin pages require a valid Better Auth session and an email that remains on the allowlist.
+5. Open [http://localhost:3000](http://localhost:3000). Administrator account creation is closed after the initial administrator has been created. Sign in at `/sign-in` using the existing account whose email is in `ADMIN_EMAILS`. Admin pages require a valid Better Auth session and an email that remains on the allowlist.
 
 ## Phase 1 foundation
 
@@ -70,6 +70,8 @@ The Lyallpur Khalsa College alumni website, built with Next.js App Router, Bette
 See [Documentation/PHASE-01-02-IMPLEMENTATION-LOG.md](Documentation/PHASE-01-02-IMPLEMENTATION-LOG.md) for the Punjabi/English phase log and owner verification steps. Green markers indicate completed work; orange markers indicate checks for the project owner.
 
 See [Documentation/PHASE-05-ALUMNI-SPOTLIGHT.md](Documentation/PHASE-05-ALUMNI-SPOTLIGHT.md) for the sourced-profile import, video feature, and owner review checklist.
+
+See [Documentation/PHASE-06-PRODUCTION-READINESS.md](Documentation/PHASE-06-PRODUCTION-READINESS.md) for the full-site review, privacy fixes, production check results, and Vercel owner checklist.
 
 ## Curated alumni profiles
 

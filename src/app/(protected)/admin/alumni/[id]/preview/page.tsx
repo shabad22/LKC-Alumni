@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAlumniRecord } from "@/lib/alumni-data";
-import { driveEmbedUrl, isGoogleDriveUrl } from "@/lib/alumni-validation";
+import { driveEmbedUrl, driveImageUrl } from "@/lib/alumni-validation";
 
 export const metadata: Metadata = { title: "Alumni profile preview" };
 
@@ -20,6 +21,7 @@ export default async function AlumniPreviewPage({ params }: { params: Promise<{ 
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const record = await getAlumniRecord(id);
   if (!record) notFound();
+  const photo = record.photoUrl ? driveImageUrl(record.photoUrl) : null;
 
   return (
     <div>
@@ -41,9 +43,9 @@ export default async function AlumniPreviewPage({ params }: { params: Promise<{ 
 
       <article className="overflow-hidden rounded-[2rem] border border-[var(--line)] bg-white">
         <header className="grid gap-7 bg-[var(--maroon)] p-7 text-white sm:grid-cols-[8rem_1fr] sm:items-center sm:p-10">
-          {record.photoUrl && isGoogleDriveUrl(record.photoUrl) ? (
-            <a className="flex size-32 items-center justify-center overflow-hidden rounded-3xl border border-white/25 bg-white/10 text-3xl font-semibold" href={record.photoUrl} rel="noreferrer" target="_blank" title="Open profile photo in Google Drive">
-              {initials(record.name)}
+          {photo ? (
+            <a className="relative flex size-32 items-center justify-center overflow-hidden rounded-3xl border border-white/25 bg-white/10 text-3xl font-semibold" href={record.photoUrl ? (record.photoUrl.startsWith("/") ? photo ?? undefined : record.photoUrl) : undefined} rel="noreferrer" target="_blank" title="Open profile photo">
+              <Image alt={`${record.name} profile photo`} className="object-cover" fill sizes="8rem" src={photo} unoptimized />
             </a>
           ) : (
             <div className="flex size-32 items-center justify-center rounded-3xl border border-white/25 bg-white/10 font-serif text-4xl">{initials(record.name)}</div>

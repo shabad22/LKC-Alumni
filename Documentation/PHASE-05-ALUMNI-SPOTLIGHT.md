@@ -7,8 +7,8 @@
 
 - 🟩 **English:** Reviewed all 70 slides in `Alumni_Meet_Redesigned.pptx`. Selected nine profiles with photos and usable biographical details. Missing batches, departments, and locations remain blank rather than guessed. The imported copy is [ALUMNI-MEET-FEATURED-IMPORT.csv](ALUMNI-MEET-FEATURED-IMPORT.csv).
   **ਪੰਜਾਬੀ:** `Alumni_Meet_Redesigned.pptx` ਦੀਆਂ ਸਾਰੀਆਂ 70 slides ਪੜ੍ਹੀਆਂ। ਫੋਟੋਆਂ ਅਤੇ ਵਰਤਣਯੋਗ ਜੀਵਨੀ ਜਾਣਕਾਰੀ ਵਾਲੇ 9 ਪ੍ਰੋਫ਼ਾਈਲ ਚੁਣੇ। ਜਿਹੜੇ batch, department ਜਾਂ location ਪੱਕੇ ਨਹੀਂ ਸਨ, ਉਹ ਅੰਦਾਜ਼ੇ ਨਾਲ ਭਰਨ ਦੀ ਥਾਂ ਖਾਲੀ ਛੱਡੇ। Import file [ALUMNI-MEET-FEATURED-IMPORT.csv](ALUMNI-MEET-FEATURED-IMPORT.csv) ਹੈ।
-- 🟩 **English:** Added the selected presentation portraits under `public/alumni-photos/` and taught both the CSV importer and admin editor to accept these bundled image paths as well as Google Drive photo links.
-  **ਪੰਜਾਬੀ:** ਚੁਣੀਆਂ presentation portraits `public/alumni-photos/` ਵਿੱਚ ਜੋੜੀਆਂ ਅਤੇ CSV importer ਤੇ admin editor ਵਿੱਚ bundled image paths ਦੇ ਨਾਲ Google Drive photo links ਵੀ ਮਨਜ਼ੂਰ ਕੀਤੇ।
+- 🟩 **English:** Added the selected presentation portraits as bundled image files and taught both the CSV importer and admin editor to accept these paths as well as Google Drive photo links. In Phase 6 these files were moved outside `public` and gated by consent/publish status.
+  **ਪੰਜਾਬੀ:** ਚੁਣੀਆਂ presentation portraits bundled image files ਵਜੋਂ ਜੋੜੀਆਂ ਅਤੇ CSV importer ਤੇ admin editor ਵਿੱਚ ਇਹ paths ਅਤੇ Google Drive photo links ਮਨਜ਼ੂਰ ਕੀਤੇ। ਫੇਜ਼ 6 ਵਿੱਚ ਇਹ files `public` ਤੋਂ ਬਾਹਰ ਰੱਖ ਕੇ consent/publish status ਨਾਲ ਸੁਰੱਖਿਅਤ ਕੀਤੀਆਂ।
 - 🟩 **English:** Added profile source labels and HTTPS source links to the database, admin form, CSV import, public profile, and admin preview. The source URL migration was applied to Neon.
   **ਪੰਜਾਬੀ:** Database, admin form, CSV import, public profile ਅਤੇ admin preview ਵਿੱਚ source labels ਅਤੇ HTTPS source links ਜੋੜੇ। Source URL migration Neon ਉੱਤੇ ਲਾਗੂ ਕੀਤੀ।
 - 🟩 **English:** Added the college documentary as a responsive, privacy-enhanced YouTube embed on `/history`, beginning at 3:03, with a direct link to the full video.
