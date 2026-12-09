@@ -15,6 +15,13 @@
       "when": 1796750741889,
       "tag": "0001_sweet_lady_vermin",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796832882551,
+      "tag": "0002_majestic_wonder_man",
+      "breakpoints": true
     }
   ]
 }

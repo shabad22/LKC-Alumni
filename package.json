@@ -10,7 +10,8 @@
     "db": "drizzle-kit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "alumni:import:meet": "node scripts/import-featured-alumni.mjs"
   },
   "dependencies": {
     "@neon/config": "^1.14.18",

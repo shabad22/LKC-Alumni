@@ -23,7 +23,7 @@ export function AlumniCsvImporter() {
       <section className="rounded-2xl border border-[var(--line)] bg-white p-6 sm:p-8">
         <h2 className="font-serif text-2xl">Choose the spreadsheet CSV</h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--muted)]">
-          Use the CSV export with the columns `S No.`, `Name`, `Batch Year`, `Department`, `Location`, `Designation`, `Video Link`, and `Photo Link`. Rows with missing optional details can still be imported as drafts.
+          Use the columns `S No.`, `Name`, `Batch Year`, `Department`, `Location`, `Designation`, `Video Link`, `Photo Link`, `Journey`, `Source`, and `Source URL`. Missing batch, department, or location stays blank; all imported profiles remain drafts until reviewed.
         </p>
         <form action={previewAction} className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end">
           <label className="block flex-1 text-sm font-medium">
@@ -90,6 +90,7 @@ export function AlumniCsvImporter() {
                     <td className="px-4 py-4 text-xs text-[var(--muted)]">
                       {row.photoLink ? <p>Photo link included</p> : <p>No photo link</p>}
                       {row.videoLink ? <p className="mt-1">Video link included</p> : <p className="mt-1">No video link</p>}
+                      {row.sourceLabel ? <p className="mt-1">Source: {row.sourceLabel}</p> : <p className="mt-1">No source supplied</p>}
                     </td>
                     <td className="max-w-sm px-4 py-4">
                       {row.duplicate ? <p className="mb-2 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">{row.duplicate === "existing" ? "Matches an existing record" : "Repeated in this file"}</p> : null}

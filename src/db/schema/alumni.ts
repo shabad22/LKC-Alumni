@@ -39,6 +39,8 @@ export const alumni = pgTable(
     organization: varchar("organization", { length: 240 }),
     currentLocation: varchar("current_location", { length: 240 }),
     journey: text("journey"),
+    sourceLabel: varchar("source_label", { length: 200 }),
+    sourceUrl: text("source_url"),
     status: recordStatus("status").default("draft").notNull(),
     consentStatus: consentStatus("consent_status").default("pending").notNull(),
     featured: boolean("featured").default(false).notNull(),

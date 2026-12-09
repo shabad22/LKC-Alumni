@@ -115,7 +115,8 @@ export default async function AlumniPreviewPage({ params }: { params: Promise<{ 
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">Consent</p>
               <p className="mt-2 font-semibold capitalize">{record.consentStatus}</p>
             </div>
-            {record.photoUrl ? <a className="block text-sm font-semibold text-[var(--maroon)] hover:underline" href={record.photoUrl} rel="noreferrer" target="_blank">Open profile photo in Drive ↗</a> : null}
+            {record.sourceUrl ? <div className="rounded-2xl border border-[var(--line)] bg-white p-5"><p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">Profile source</p><p className="mt-2 font-semibold">{record.sourceLabel || "Source link"}</p><a className="mt-2 inline-block text-sm font-semibold text-[var(--blue)] hover:underline" href={record.sourceUrl} rel="noreferrer" target="_blank">Open source ↗</a></div> : null}
+            {record.photoUrl ? <a className="block text-sm font-semibold text-[var(--maroon)] hover:underline" href={record.photoUrl} rel="noreferrer" target="_blank">Open profile photo ↗</a> : null}
             <Link className="block rounded-full bg-[var(--maroon)] px-5 py-3 text-center text-sm font-semibold text-white hover:bg-[var(--maroon-dark)]" href={`/admin/alumni/${record.id}`}>Edit this profile</Link>
           </aside>
         </div>

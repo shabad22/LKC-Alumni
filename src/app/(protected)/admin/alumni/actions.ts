@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/db";
 import { alumni, alumniMedia } from "@/db/schema";
-import { isAlumniStatus, isConsentStatus, makeAlumniSlug } from "@/lib/alumni-validation";
+import { isAlumniPhotoUrl, isAlumniStatus, isConsentStatus, makeAlumniSlug } from "@/lib/alumni-validation";
 import { requireAdmin } from "@/lib/require-admin";
 
 type MediaInput = { type: "video" | "audio"; url: string };
@@ -47,6 +47,8 @@ function readAlumniForm(formData: FormData) {
   const currentLocation = readText(formData, "currentLocation");
   const photoUrl = readText(formData, "photoUrl");
   const journey = readText(formData, "journey");
+  const sourceLabel = readText(formData, "sourceLabel");
+  const sourceUrl = readText(formData, "sourceUrl");
   const mediaCaption = readText(formData, "mediaCaption");
   const status = readText(formData, "status");
   const consent = readText(formData, "consentStatus");
@@ -55,8 +57,8 @@ function readAlumniForm(formData: FormData) {
   if (department.length > 200 || batchLabel.length > 80 || currentDesignation.length > 240 || organization.length > 240 || currentLocation.length > 240) {
     throw new Error("One or more profile fields are longer than allowed.");
   }
-  if (journey.length > 10000 || mediaCaption.length > 2000) {
-    throw new Error("The journey or media caption is too long.");
+  if (journey.length > 10000 || mediaCaption.length > 2000 || sourceLabel.length > 200) {
+    throw new Error("One or more profile text fields are longer than allowed.");
   }
   if (!isAlumniStatus(status)) throw new Error("Choose a valid publication status.");
   if (!isConsentStatus(consent)) throw new Error("Choose a valid consent status.");
@@ -65,15 +67,17 @@ function readAlumniForm(formData: FormData) {
   }
 
   if (photoUrl) {
+    if (!isAlumniPhotoUrl(photoUrl)) throw new Error("Use a secure Google Drive link or a bundled /alumni-photos/ image path for the photo.");
+  }
+
+  if (sourceUrl) {
     let parsed: URL;
     try {
-      parsed = new URL(photoUrl);
+      parsed = new URL(sourceUrl);
     } catch {
-      throw new Error("Enter a valid photo URL.");
+      throw new Error("Enter a valid source URL.");
     }
-    if (parsed.protocol !== "https:" || !["drive.google.com", "docs.google.com", "drive.usercontent.google.com"].includes(parsed.hostname.toLowerCase())) {
-      throw new Error("Use a secure Google Drive link for the photo.");
-    }
+    if (parsed.protocol !== "https:") throw new Error("Use a secure HTTPS URL for the source.");
   }
 
   const media = [...readMedia(formData, "videoUrls"), ...readMedia(formData, "audioUrls")];
@@ -88,6 +92,8 @@ function readAlumniForm(formData: FormData) {
     currentLocation: currentLocation || null,
     photoUrl: photoUrl || null,
     journey: journey || null,
+    sourceLabel: sourceLabel || null,
+    sourceUrl: sourceUrl || null,
     mediaCaption: mediaCaption || null,
     status,
     consentStatus: consent,
@@ -182,6 +188,8 @@ export async function createAlumni(_previous: AlumniSaveState, formData: FormDat
         currentLocation: values.currentLocation,
         photoUrl: values.photoUrl,
         journey: values.journey,
+        sourceLabel: values.sourceLabel,
+        sourceUrl: values.sourceUrl,
         status: values.status,
         consentStatus: values.consentStatus,
         featured: values.featured,
@@ -223,6 +231,8 @@ export async function updateAlumni(id: string, _previous: AlumniSaveState, formD
         currentLocation: values.currentLocation,
         photoUrl: values.photoUrl,
         journey: values.journey,
+        sourceLabel: values.sourceLabel,
+        sourceUrl: values.sourceUrl,
         status: values.status,
         consentStatus: values.consentStatus,
         featured: values.featured,

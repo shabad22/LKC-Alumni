@@ -67,4 +67,10 @@ The Lyallpur Khalsa College alumni website, built with Next.js App Router, Bette
 
 ## Phase-by-phase documentation
 
-See [Documentation/PHASE-01-02-IMPLEMENTATION-LOG.md](Documentation/PHASE-01-02-IMPLEMENTATION-LOG.md) for the Punjabi/English phase log, owner verification steps, and the template to continue after each phase. Green markers indicate completed work; orange markers indicate checks for the project owner.
+See [Documentation/PHASE-01-02-IMPLEMENTATION-LOG.md](Documentation/PHASE-01-02-IMPLEMENTATION-LOG.md) for the Punjabi/English phase log and owner verification steps. Green markers indicate completed work; orange markers indicate checks for the project owner.
+
+See [Documentation/PHASE-05-ALUMNI-SPOTLIGHT.md](Documentation/PHASE-05-ALUMNI-SPOTLIGHT.md) for the sourced-profile import, video feature, and owner review checklist.
+
+## Curated alumni profiles
+
+Phase 5 added source references to alumni profiles and imported a reviewed set of profiles as unpublished drafts. The records and their source links are in [Documentation/ALUMNI-MEET-FEATURED-IMPORT.csv](Documentation/ALUMNI-MEET-FEATURED-IMPORT.csv). To repeat the idempotent import after configuring `DATABASE_URL`, run `npm run alumni:import:meet`. Imported profiles remain drafts with consent pending; review every field and obtain/confirm consent before publishing.

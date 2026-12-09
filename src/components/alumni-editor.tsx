@@ -52,12 +52,21 @@ export function AlumniEditor({
             <input className="mt-2 w-full rounded-xl border border-[var(--line)] px-4 py-3 outline-none focus:border-[var(--maroon)]" defaultValue={record?.currentLocation ?? ""} maxLength={240} name="currentLocation" placeholder="e.g. Jalandhar, India" />
           </label>
           <label className="block text-sm font-medium">
-            Google Drive photo link
-            <input className="mt-2 w-full rounded-xl border border-[var(--line)] px-4 py-3 outline-none focus:border-[var(--maroon)]" defaultValue={record?.photoUrl ?? ""} name="photoUrl" placeholder="https://drive.google.com/file/d/…" type="url" />
+            Photo link
+            <input className="mt-2 w-full rounded-xl border border-[var(--line)] px-4 py-3 outline-none focus:border-[var(--maroon)]" defaultValue={record?.photoUrl ?? ""} name="photoUrl" placeholder="Drive URL or /alumni-photos/name.jpg" />
+            <span className="mt-1 block text-xs text-[var(--muted)]">Use a Google Drive link or a bundled photo from the alumni presentation.</span>
           </label>
           <label className="block text-sm font-medium md:col-span-2">
             Alumni journey
             <textarea className="mt-2 min-h-36 w-full resize-y rounded-xl border border-[var(--line)] px-4 py-3 leading-6 outline-none focus:border-[var(--maroon)]" defaultValue={record?.journey ?? ""} maxLength={10000} name="journey" placeholder="Share the alumnus’s journey after college…" />
+          </label>
+          <label className="block text-sm font-medium">
+            Source label
+            <input className="mt-2 w-full rounded-xl border border-[var(--line)] px-4 py-3 outline-none focus:border-[var(--maroon)]" defaultValue={record?.sourceLabel ?? ""} maxLength={200} name="sourceLabel" placeholder="e.g. UK Government biography, 2026" />
+          </label>
+          <label className="block text-sm font-medium">
+            Source URL
+            <input className="mt-2 w-full rounded-xl border border-[var(--line)] px-4 py-3 outline-none focus:border-[var(--maroon)]" defaultValue={record?.sourceUrl ?? ""} name="sourceUrl" placeholder="https://…" type="url" />
           </label>
         </div>
       </section>

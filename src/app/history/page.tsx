@@ -44,6 +44,19 @@ export default function CollegeHistoryPage() {
           <HistoryTimeline />
         </div>
       </section>
+      <section className="border-y border-[var(--line)] bg-white">
+        <div className="mx-auto grid max-w-7xl gap-8 px-6 py-16 sm:px-10 sm:py-20 lg:grid-cols-[0.75fr_1.25fr] lg:items-center">
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--blue)]">Watch the college story</p>
+            <h2 className="mt-4 font-serif text-3xl leading-tight sm:text-4xl">A journey across generations and borders.</h2>
+            <p className="mt-4 text-sm leading-7 text-[var(--muted)]">A documentary about Lyallpur Khalsa College’s history, beginning at the 3:03 mark selected for this page.</p>
+            <a className="mt-5 inline-flex text-sm font-bold text-[var(--blue)] hover:underline" href="https://www.youtube.com/watch?v=InNgF9WK4xc&t=183s" rel="noreferrer" target="_blank">Open the full documentary on YouTube ↗</a>
+          </div>
+          <div className="aspect-video overflow-hidden rounded-3xl border border-[var(--line)] bg-black shadow-xl">
+            <iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen className="size-full border-0" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/InNgF9WK4xc?start=183" title="Lyallpur Khalsa College history documentary" />
+          </div>
+        </div>
+      </section>
       <footer className="border-t border-[var(--line)] bg-white px-6 py-8 sm:px-10">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
           <CollegeBrand subtitle="Learning · service · belonging" />

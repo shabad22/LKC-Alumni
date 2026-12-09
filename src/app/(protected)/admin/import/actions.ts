@@ -7,6 +7,7 @@ import { db } from "@/db";
 import { alumni, alumniMedia } from "@/db/schema";
 import { getAlumniIdentityIndex } from "@/lib/alumni-data";
 import {
+  isAlumniPhotoUrl,
   isGoogleDriveUrl,
   makeAlumniSlug,
   normalizeAlumniIdentity,
@@ -16,7 +17,7 @@ import { requireAdmin } from "@/lib/require-admin";
 const MAX_CSV_BYTES = 400_000;
 const MAX_CSV_ROWS = 1000;
 const expectedHeaders = ["S No.", "Name", "Batch Year", "Department", "Location", "Designation", "Video Link", "Photo Link"];
-const optionalHeaders = ["S No.", "Batch Year", "Department", "Location", "Designation", "Video Link", "Photo Link"];
+const optionalHeaders = ["S No.", "Batch Year", "Department", "Location", "Designation", "Video Link", "Photo Link", "Journey", "Source", "Source URL"];
 
 type CsvRow = {
   rowNumber: number;
@@ -28,6 +29,9 @@ type CsvRow = {
   designation: string;
   videoLink: string;
   photoLink: string;
+  journey: string;
+  sourceLabel: string;
+  sourceUrl: string;
   errors: string[];
   warnings: string[];
   duplicate: "existing" | "in-file" | null;
@@ -52,6 +56,14 @@ export type ImportResultState = {
 };
 
 type RawCsvRecord = Record<string, string | undefined>;
+
+function isSecureWebUrl(value: string) {
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
 
 function parseCsv(csvText: string) {
   if (!csvText.trim()) throw new Error("The selected CSV file is empty.");
@@ -89,6 +101,9 @@ function parseCsv(csvText: string) {
     const designation = record.Designation?.trim() ?? "";
     const videoLink = record["Video Link"]?.trim() ?? "";
     const photoLink = record["Photo Link"]?.trim() ?? "";
+    const journey = record.Journey?.trim() ?? "";
+    const sourceLabel = record.Source?.trim() ?? "";
+    const sourceUrl = record["Source URL"]?.trim() ?? "";
     const sourceSerial = Number.parseInt(record["S No."]?.trim() ?? "", 10);
     const errors: string[] = [];
     const warnings: string[] = [];
@@ -100,7 +115,10 @@ function parseCsv(csvText: string) {
     if (designation.length > 240) errors.push("Designation exceeds 240 characters.");
     if (location.length > 240) errors.push("Location exceeds 240 characters.");
     if (videoLink && !isGoogleDriveUrl(videoLink)) errors.push("Video Link must be a secure Google Drive URL.");
-    if (photoLink && !isGoogleDriveUrl(photoLink)) errors.push("Photo Link must be a secure Google Drive URL.");
+    if (photoLink && !isAlumniPhotoUrl(photoLink)) errors.push("Photo Link must be a secure Google Drive URL or a bundled /alumni-photos/ image path.");
+    if (journey.length > 10000) errors.push("Journey exceeds 10,000 characters.");
+    if (sourceLabel.length > 200) errors.push("Source exceeds 200 characters.");
+    if (sourceUrl && !isSecureWebUrl(sourceUrl)) errors.push("Source URL must be a secure HTTPS URL.");
 
     if (!batchLabel) warnings.push("Batch Year is blank.");
     if (!department) warnings.push("Department is blank.");
@@ -122,6 +140,9 @@ function parseCsv(csvText: string) {
       designation,
       videoLink,
       photoLink,
+      journey,
+      sourceLabel,
+      sourceUrl,
       errors,
       warnings,
       duplicate,
@@ -220,6 +241,9 @@ export async function importAlumniCsv(
           ...(row.location ? { currentLocation: row.location } : {}),
           ...(row.designation ? { currentDesignation: row.designation } : {}),
           ...(row.photoLink ? { photoUrl: row.photoLink } : {}),
+          ...(row.journey ? { journey: row.journey } : {}),
+          ...(row.sourceLabel ? { sourceLabel: row.sourceLabel } : {}),
+          ...(row.sourceUrl ? { sourceUrl: row.sourceUrl } : {}),
           ...(row.sourceRowNumber ? { sourceRowNumber: row.sourceRowNumber } : {}),
           updatedAt: new Date(),
         };
@@ -260,6 +284,9 @@ export async function importAlumniCsv(
         currentLocation: row.location || null,
         currentDesignation: row.designation || null,
         photoUrl: row.photoLink || null,
+        journey: row.journey || null,
+        sourceLabel: row.sourceLabel || null,
+        sourceUrl: row.sourceUrl || null,
         status: "draft",
         consentStatus: "pending",
       }).returning({ id: alumni.id, name: alumni.name, batchLabel: alumni.batchLabel, slug: alumni.slug });

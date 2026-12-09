@@ -26,6 +26,10 @@ export function isGoogleDriveUrl(value: string) {
   }
 }
 
+export function isAlumniPhotoUrl(value: string) {
+  return isGoogleDriveUrl(value) || /^\/alumni-photos\/[a-z0-9][a-z0-9._-]*\.(?:avif|gif|jpe?g|png|webp)$/i.test(value);
+}
+
 export function normalizeAlumniIdentity(name: string, batchLabel: string | null | undefined) {
   const normalizedName = name.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
   const normalizedBatch = (batchLabel ?? "")
@@ -75,6 +79,7 @@ export function driveEmbedUrl(value: string) {
 }
 
 export function driveImageUrl(value: string) {
+  if (value.startsWith("/alumni-photos/")) return value;
   if (!isGoogleDriveUrl(value)) return null;
 
   try {

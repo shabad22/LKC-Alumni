@@ -103,6 +103,12 @@ export default async function AlumniProfilePage({ params }: AlumniProfilePagePro
             </div>
           </section>
         ) : null}
+
+        {record.sourceUrl ? (
+          <p className="mt-10 border-t border-[var(--line)] pt-5 text-sm leading-6 text-[var(--muted)]">
+            Profile reference: <a className="font-semibold text-[var(--blue)] underline underline-offset-4" href={record.sourceUrl} rel="noreferrer" target="_blank">{record.sourceLabel || "Open source"} ↗</a>
+          </p>
+        ) : null}
       </article>
     </main>
   );
