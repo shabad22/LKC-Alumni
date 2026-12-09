@@ -25,6 +25,7 @@ export function AlumniCsvImporter() {
         <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--muted)]">
           Use the columns `S No.`, `Name`, `Batch Year`, `Department`, `Location`, `Designation`, `Video Link`, `Photo Link`, `Journey`, `Source`, and `Source URL`. Missing batch, department, or location stays blank; all imported profiles remain drafts until reviewed.
         </p>
+        <p className="mt-2 max-w-3xl text-xs leading-5 text-[var(--muted)]">Name is required. Keep the header names unchanged, use Google Drive links for photo and video files, remove the sample row, and preview the CSV before importing.</p>
         <form action={previewAction} className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end">
           <label className="block flex-1 text-sm font-medium">
             CSV file (up to 400 KB)

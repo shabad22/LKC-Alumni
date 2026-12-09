@@ -64,6 +64,7 @@ The Lyallpur Khalsa College alumni website, built with Next.js App Router, Bette
 - Add Google Drive photo, video, and voice/audio links. Media stays in Drive; the website stores the links.
 - Preview Drive media where the link format supports embedding, with a fallback to open it in Drive.
 - Import the alumni spreadsheet as a CSV. The import preview validates rows and links, highlights duplicates and missing details, and supports skipping, updating, or importing duplicates separately. Imported profiles start as drafts.
+- Download the sample CSV template from **Admin → Import CSV**, fill it with alumni records, remove the example row, and upload it for preview.
 
 ## Administrator account management
 
@@ -81,6 +82,8 @@ See [Documentation/PHASE-05-ALUMNI-SPOTLIGHT.md](Documentation/PHASE-05-ALUMNI-S
 See [Documentation/PHASE-06-PRODUCTION-READINESS.md](Documentation/PHASE-06-PRODUCTION-READINESS.md) for the full-site review, privacy fixes, production check results, and Vercel owner checklist.
 
 See [Documentation/PHASE-07-ADMIN-MANAGEMENT.md](Documentation/PHASE-07-ADMIN-MANAGEMENT.md) for the additional-admin workflow and owner verification steps.
+
+See [Documentation/PHASE-08-CSV-IMPORT-TEMPLATE.md](Documentation/PHASE-08-CSV-IMPORT-TEMPLATE.md) for the downloadable import template and owner checks.
 
 ## Curated alumni profiles
 

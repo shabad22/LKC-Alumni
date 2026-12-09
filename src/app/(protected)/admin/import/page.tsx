@@ -13,6 +13,14 @@ export default function AlumniImportPage() {
         <h1 className="mt-3 font-serif text-4xl sm:text-5xl">Import alumni records</h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--muted)]">Review the mapped rows and resolve duplicates before anything is saved. Imported profiles remain drafts until you check consent and details.</p>
       </div>
+      <section className="mb-8 flex flex-col gap-5 rounded-2xl border border-[var(--line)] bg-white p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--maroon)]">Start with the template</p>
+          <h2 className="mt-2 font-serif text-2xl">Download the sample CSV</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">Open it in Excel or Google Sheets, replace the sample row with alumni details, then save or download it as a CSV file. Delete the sample row before importing.</p>
+        </div>
+        <a className="inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--maroon)] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[var(--maroon-dark)]" download href="/alumni-import-template.csv">Download CSV template</a>
+      </section>
       <AlumniCsvImporter />
     </div>
   );
