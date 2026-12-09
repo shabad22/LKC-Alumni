@@ -72,6 +72,7 @@ The Lyallpur Khalsa College alumni website, built with Next.js App Router, Bette
 - An authenticated administrator can create additional administrator accounts at `/admin/users`.
 - New accounts receive the `admin` role in Better Auth and must use a 12-character minimum initial password.
 - The original `ADMIN_EMAILS` account is promoted to the database admin role on its first authenticated admin request.
+- The first email in `ADMIN_EMAILS` is permanently marked as the protected primary administrator on its first admin request. Other administrator accounts can be removed from **Admin accounts**.
 
 ## Phase-by-phase documentation
 
@@ -84,6 +85,8 @@ See [Documentation/PHASE-06-PRODUCTION-READINESS.md](Documentation/PHASE-06-PROD
 See [Documentation/PHASE-07-ADMIN-MANAGEMENT.md](Documentation/PHASE-07-ADMIN-MANAGEMENT.md) for the additional-admin workflow and owner verification steps.
 
 See [Documentation/PHASE-08-CSV-IMPORT-TEMPLATE.md](Documentation/PHASE-08-CSV-IMPORT-TEMPLATE.md) for the downloadable import template and owner checks.
+
+See [Documentation/PHASE-09-ADMIN-ACCOUNT-REMOVAL.md](Documentation/PHASE-09-ADMIN-ACCOUNT-REMOVAL.md) for primary-admin protection and secondary-admin removal checks.
 
 ## Curated alumni profiles
 

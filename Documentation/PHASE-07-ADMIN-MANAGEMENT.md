@@ -8,6 +8,8 @@
   **ਪੰਜਾਬੀ:** ਸੁਰੱਖਿਅਤ `/admin/users` page ਜੋੜਿਆ ਜਿੱਥੇ logged-in administrator ਨਾਂ, email ਅਤੇ confirmed initial password ਨਾਲ ਹੋਰ administrator ਬਣਾ ਸਕਦਾ ਹੈ। Public sign-up ਬੰਦ ਹੀ ਰਹਿੰਦਾ ਹੈ।
 - 🟩 **English:** Added server-side validation, duplicate-email feedback, an admin account list, and a 12-character minimum for initial passwords.
   **ਪੰਜਾਬੀ:** Server-side validation, duplicate email ਲਈ ਸੁਨੇਹਾ, admin accounts ਦੀ list ਅਤੇ initial password ਲਈ ਘੱਟੋ-ਘੱਟ 12 characters ਲਾਗੂ ਕੀਤੇ।
+- 🟩 **English:** The first address in `ADMIN_EMAILS` is the protected primary administrator; later admin accounts are removable from the admin list.
+  **ਪੰਜਾਬੀ:** `ADMIN_EMAILS` ਵਿੱਚ ਪਹਿਲਾ address ਸੁਰੱਖਿਅਤ primary administrator ਹੈ; ਬਾਅਦ ਵਿੱਚ ਬਣੇ admin accounts ਨੂੰ admin list ਤੋਂ ਹਟਾਇਆ ਜਾ ਸਕਦਾ ਹੈ।
 - 🟩 **English:** Preserved the original `ADMIN_EMAILS` bootstrap administrator and promote that account to the database `admin` role on its first authenticated admin request.
   **ਪੰਜਾਬੀ:** ਮੌਜੂਦਾ `ADMIN_EMAILS` bootstrap administrator ਨੂੰ ਜਿਉਂ ਦਾ ਤਿਉਂ ਰੱਖਿਆ ਅਤੇ ਪਹਿਲੀ authenticated admin request ਉੱਤੇ database ਵਿੱਚ `admin` role ਦੇਣ ਦੀ ਵਿਵਸਥਾ ਕੀਤੀ।
 - 🟩 **English:** Added migration `0003_lucky_beyonder.sql` for Better Auth admin fields.

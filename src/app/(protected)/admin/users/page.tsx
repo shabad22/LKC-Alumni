@@ -1,18 +1,23 @@
 import type { Metadata } from "next";
 import { desc, eq } from "drizzle-orm";
 import { AdminAccountForm } from "@/components/admin-account-form";
+import { AdminAccountDeleteButton } from "@/components/admin-account-delete-button";
 import { db } from "@/db";
 import { user } from "@/db/schema/auth";
-import { createAdminAccount } from "./actions";
+import { isPrimaryAdminEmail } from "@/lib/admin-access";
+import { requireAdmin } from "@/lib/require-admin";
+import { createAdminAccount, deleteAdminAccount } from "./actions";
 
 export const metadata: Metadata = { title: "Administrator accounts" };
 
 export default async function AdminUsersPage() {
+  const currentAdmin = await requireAdmin();
   const admins = await db
-    .select({ id: user.id, name: user.name, email: user.email, createdAt: user.createdAt })
+    .select({ id: user.id, name: user.name, email: user.email, createdAt: user.createdAt, isPrimaryAdmin: user.isPrimaryAdmin })
     .from(user)
     .where(eq(user.role, "admin"))
     .orderBy(desc(user.createdAt));
+  const hasPinnedPrimary = admins.some((admin) => admin.isPrimaryAdmin);
 
   return (
     <div>
@@ -31,7 +36,16 @@ export default async function AdminUsersPage() {
             {admins.map((admin) => (
               <li className="flex flex-col gap-1 py-4 sm:flex-row sm:items-center sm:justify-between" key={admin.id}>
                 <span className="font-medium">{admin.name}<span className="mt-1 block text-sm font-normal text-[var(--muted)] sm:inline sm:pl-3">{admin.email}</span></span>
-                <span className="text-xs text-[var(--muted)]">Added {admin.createdAt.toLocaleDateString("en-IN")}</span>
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="text-xs text-[var(--muted)]">Added {admin.createdAt.toLocaleDateString("en-IN")}</span>
+                  {admin.isPrimaryAdmin || (!hasPinnedPrimary && isPrimaryAdminEmail(admin.email)) ? (
+                    <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">Primary admin · protected</span>
+                  ) : admin.id === currentAdmin.id ? (
+                    <span className="rounded-full bg-[var(--paper)] px-3 py-1 text-xs font-semibold text-[var(--muted)]">Current account</span>
+                  ) : (
+                    <AdminAccountDeleteButton email={admin.email} userId={admin.id} action={deleteAdminAccount} />
+                  )}
+                </div>
               </li>
             ))}
           </ul>

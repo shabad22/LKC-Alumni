@@ -2,7 +2,11 @@
 
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import { user } from "@/db/schema/auth";
 import { auth } from "@/lib/auth";
+import { isPrimaryAdminEmail } from "@/lib/admin-access";
 import { requireAdmin } from "@/lib/require-admin";
 
 export type AdminAccountState = { error?: string; message?: string };
@@ -48,4 +52,48 @@ export async function createAdminAccount(
 
   revalidatePath("/admin/users");
   return { message: `Administrator account created for ${email}. Share the initial password securely.` };
+}
+
+export async function deleteAdminAccount(
+  _previousState: AdminAccountState,
+  formData: FormData,
+): Promise<AdminAccountState> {
+  const currentAdmin = await requireAdmin();
+  const userIdValue = formData.get("userId");
+  const userId = typeof userIdValue === "string" ? userIdValue.trim() : "";
+
+  if (!userId || userId.length > 200) return { error: "Select a valid administrator account." };
+  if (userId === currentAdmin.id) return { error: "You cannot delete the account you are currently using." };
+
+  const [target] = await db
+    .select({ id: user.id, email: user.email, role: user.role, isPrimaryAdmin: user.isPrimaryAdmin })
+    .from(user)
+    .where(eq(user.id, userId))
+    .limit(1);
+
+  const [primaryAccount] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.isPrimaryAdmin, true))
+    .limit(1);
+
+  if (!target || !target.role.split(",").includes("admin")) {
+    return { error: "That administrator account was not found." };
+  }
+  if (target.isPrimaryAdmin || (!primaryAccount && isPrimaryAdminEmail(target.email))) {
+    return { error: "The primary administrator account is protected and cannot be deleted." };
+  }
+
+  try {
+    await auth.api.removeUser({
+      headers: await headers(),
+      body: { userId: target.id },
+    });
+  } catch (error) {
+    console.error("Admin account deletion failed:", error instanceof Error ? error.message : error);
+    return { error: "Could not delete this administrator. Refresh the page and try again." };
+  }
+
+  revalidatePath("/admin/users");
+  return { message: `Administrator account ${target.email} was deleted.` };
 }

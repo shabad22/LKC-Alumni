@@ -9,6 +9,11 @@ export function isAllowedAdminEmail(email: string) {
   return getAllowedAdminEmails().includes(email.trim().toLowerCase());
 }
 
+export function isPrimaryAdminEmail(email: string) {
+  const primaryAdminEmail = getAllowedAdminEmails()[0];
+  return Boolean(primaryAdminEmail && primaryAdminEmail === email.trim().toLowerCase());
+}
+
 export function isAuthConfigured() {
   return Boolean(
     process.env.DATABASE_URL &&
