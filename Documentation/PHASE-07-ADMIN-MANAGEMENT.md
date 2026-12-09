@@ -26,4 +26,4 @@
 
 - 🟩 **English:** `npm run db:generate` succeeded, `npm run db:migrate` applied migration `0003` to Neon, `npm run build` passed, and `npm run lint` passed. Live creation and sign-in of a second administrator remain an owner check.
   **ਪੰਜਾਬੀ:** `npm run db:generate` ਸਫਲ ਹੋਇਆ, `npm run db:migrate` ਨੇ Neon ਉੱਤੇ migration `0003` ਲਾਗੂ ਕੀਤੀ, `npm run build` ਅਤੇ `npm run lint` ਦੋਵੇਂ ਸਫਲ ਰਹੇ। ਦੂਜੇ administrator ਨੂੰ live ਬਣਾਕੇ sign-in ਕਰਨਾ ਤੁਹਾਡੇ ਵੱਲੋਂ ਜਾਂਚਣਾ ਬਾਕੀ ਹੈ।
-- 🟩 **Git commit / Git commit:** Pending.
+- 🟩 **Git commit / Git commit:** `afe3127` — `feat: let admins create administrator accounts`
