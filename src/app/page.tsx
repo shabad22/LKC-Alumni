@@ -17,7 +17,7 @@ export default async function Home() {
   const alumni = await getPublishedAlumniRecords(6);
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[var(--paper)] text-[var(--ink)]">
+    <main className="min-h-screen overflow-x-clip bg-[var(--paper)] text-[var(--ink)]">
       <PublicHeader />
 
       <section className="relative isolate overflow-hidden bg-[var(--blue-deep)] text-white">
@@ -63,8 +63,8 @@ export default async function Home() {
               <div className="my-8 h-px bg-white/20" />
               <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-5">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/50">A school</p>
-                  <p className="mt-1 font-serif text-2xl">Khalsa High</p>
+                  <p className="text-xs font-bold uppercase tracking-[0.12em] text-white/75">A school</p>
+                  <p className="mt-1 font-serif text-[1.65rem] leading-tight sm:text-3xl">Khalsa High School</p>
                 </div>
                 <span className="text-xl text-[var(--saffron)]" aria-hidden="true">→</span>
                 <div className="text-right">
