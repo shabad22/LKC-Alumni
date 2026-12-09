@@ -116,7 +116,7 @@
 **Checks completed / ਕੀਤੀਆਂ ਜਾਂਚਾਂ:** Production build passed. Neon has one `published/granted` profile. HTTP results: home `200` with profile card, directory `200`, profile `200`, signup redirect `307`, signup API rejected `400`. Lint passed.
 **ਇੰਪਲੀਮੈਂਟੇਸ਼ਨ checks:** Production build ਸਫਲ। Neon ਵਿੱਚ ਇੱਕ `published/granted` profile ਹੈ। HTTP results: home `200` ਨਾਲ profile card, directory `200`, profile `200`, signup redirect `307`, signup API reject `400`। Lint ਸਫਲ।
 
-**Git commit / Git commit:** See the Phase 3 implementation commit in Git history.
+**Git commit / Git commit:** `5aa12d2` — `feat: publish alumni and close admin signup`
 
 ## Phase 4 onward — Documentation template / ਫੇਜ਼ 4 ਤੋਂ ਅੱਗੇ — ਦਸਤਾਵੇਜ਼ੀ template
 
