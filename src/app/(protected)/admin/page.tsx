@@ -44,6 +44,7 @@ export default async function AdminPage() {
         <div className="mt-6 flex flex-wrap gap-3">
           <Link className="rounded-full bg-[var(--maroon)] px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--maroon-dark)]" href="/admin/alumni">Manage alumni</Link>
           <Link className="rounded-full border border-[var(--line)] px-5 py-3 text-sm font-semibold hover:border-[var(--maroon)] hover:text-[var(--maroon)]" href="/admin/import">Import spreadsheet CSV</Link>
+          <Link className="rounded-full border border-[var(--line)] px-5 py-3 text-sm font-semibold hover:border-[var(--maroon)] hover:text-[var(--maroon)]" href="/admin/users">Manage admin accounts</Link>
         </div>
         <p className="mt-10 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--maroon)]">Phase 1 foundation</p>
         <ul className="mt-5 space-y-4">

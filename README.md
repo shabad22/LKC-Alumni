@@ -46,7 +46,7 @@ The Lyallpur Khalsa College alumni website, built with Next.js App Router, Bette
    npm run dev
    ```
 
-5. Open [http://localhost:3000](http://localhost:3000). Administrator account creation is closed after the initial administrator has been created. Sign in at `/sign-in` using the existing account whose email is in `ADMIN_EMAILS`. Admin pages require a valid Better Auth session and an email that remains on the allowlist.
+5. Open [http://localhost:3000](http://localhost:3000). Public administrator sign-up is closed. Sign in with an existing administrator, then use **Admin accounts** in the admin panel to create additional administrators. Admin pages require a valid Better Auth session and either an admin role in the database or an email in `ADMIN_EMAILS`.
 
 ## Phase 1 foundation
 
@@ -65,6 +65,13 @@ The Lyallpur Khalsa College alumni website, built with Next.js App Router, Bette
 - Preview Drive media where the link format supports embedding, with a fallback to open it in Drive.
 - Import the alumni spreadsheet as a CSV. The import preview validates rows and links, highlights duplicates and missing details, and supports skipping, updating, or importing duplicates separately. Imported profiles start as drafts.
 
+## Administrator account management
+
+- Public sign-up remains disabled.
+- An authenticated administrator can create additional administrator accounts at `/admin/users`.
+- New accounts receive the `admin` role in Better Auth and must use a 12-character minimum initial password.
+- The original `ADMIN_EMAILS` account is promoted to the database admin role on its first authenticated admin request.
+
 ## Phase-by-phase documentation
 
 See [Documentation/PHASE-01-02-IMPLEMENTATION-LOG.md](Documentation/PHASE-01-02-IMPLEMENTATION-LOG.md) for the Punjabi/English phase log and owner verification steps. Green markers indicate completed work; orange markers indicate checks for the project owner.
@@ -72,6 +79,8 @@ See [Documentation/PHASE-01-02-IMPLEMENTATION-LOG.md](Documentation/PHASE-01-02-
 See [Documentation/PHASE-05-ALUMNI-SPOTLIGHT.md](Documentation/PHASE-05-ALUMNI-SPOTLIGHT.md) for the sourced-profile import, video feature, and owner review checklist.
 
 See [Documentation/PHASE-06-PRODUCTION-READINESS.md](Documentation/PHASE-06-PRODUCTION-READINESS.md) for the full-site review, privacy fixes, production check results, and Vercel owner checklist.
+
+See [Documentation/PHASE-07-ADMIN-MANAGEMENT.md](Documentation/PHASE-07-ADMIN-MANAGEMENT.md) for the additional-admin workflow and owner verification steps.
 
 ## Curated alumni profiles
 

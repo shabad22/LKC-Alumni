@@ -22,6 +22,13 @@
       "when": 1796832882551,
       "tag": "0002_majestic_wonder_man",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796837848755,
+      "tag": "0003_lucky_beyonder",
+      "breakpoints": true
     }
   ]
 }

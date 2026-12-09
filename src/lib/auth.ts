@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
+import { admin } from "better-auth/plugins";
 import { db } from "@/db";
 import { account, session, user, verification } from "@/db/schema/auth";
 
@@ -23,5 +24,5 @@ export const auth = betterAuth({
     disableSignUp: true,
     requireEmailVerification: false,
   },
-  plugins: [nextCookies()],
+  plugins: [admin(), nextCookies()],
 });
