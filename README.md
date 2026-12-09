@@ -1,0 +1,60 @@
+# LKC Alumni
+
+The Lyallpur Khalsa College alumni website, built with Next.js App Router, Better Auth, Neon Postgres, and Drizzle ORM.
+
+## Requirements
+
+- Node.js 20.9 or later
+- npm
+- A Neon Postgres project
+
+## Local setup
+
+1. Install packages:
+
+   ```bash
+   npm install
+   ```
+
+2. Copy `.env.example` to `.env.local` and set the values:
+
+   - `DATABASE_URL`: Neon pooled connection string for the application.
+   - `DATABASE_URL_UNPOOLED`: Neon direct connection string for Drizzle migrations.
+   - `BETTER_AUTH_SECRET`: a private, random secret of at least 32 characters.
+   - `BETTER_AUTH_URL`: `http://localhost:3000` for local development.
+   - `ADMIN_EMAILS`: comma-separated email addresses allowed to administer the site.
+   - `ADMIN_SETUP_CODE`: a private bootstrap code for the first administrator account.
+
+   Keep `.env.local` private. It is ignored by Git. Generate private values with:
+
+   ```bash
+   node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
+   ```
+
+3. Generate a migration after changing a Drizzle schema, then apply pending migrations to the Neon branch:
+
+   ```bash
+   npm run db:generate
+   npm run db:migrate
+   ```
+
+   Migrations use `DATABASE_URL_UNPOOLED`; the app uses the pooled `DATABASE_URL`.
+
+4. Start the app:
+
+   ```bash
+   npm run dev
+   ```
+
+5. Open [http://localhost:3000](http://localhost:3000). Create an approved admin account at `/sign-up` with an email in `ADMIN_EMAILS` and the bootstrap code. Repeat for the approved admins you need during setup, then remove `ADMIN_SETUP_CODE` from `.env.local` and restart the app. Admin pages require a valid Better Auth session and an email that remains on the allowlist.
+
+## Phase 1 foundation
+
+- Public landing page and visual system.
+- Better Auth email/password sign-in with server-side admin email allowlisting and a temporary bootstrap code for account creation.
+- Protected `/admin` shell and overview page.
+- Drizzle schema for Better Auth accounts/sessions, alumni, and alumni media.
+- Initial SQL migration in `src/db/migrations`.
+- `.env.example` for local and deployment configuration.
+
+Alumni CRUD, CSV import, and media editing are planned for Phase 2.
