@@ -11,12 +11,15 @@ const items = [
   { href: "/admin/storage", label: "Media storage" },
 ];
 
-export function AdminNavigation() {
+export function AdminNavigation({ isPrimaryAdmin }: { isPrimaryAdmin: boolean }) {
   const pathname = usePathname();
+  const visibleItems = items.filter(({ href }) =>
+    isPrimaryAdmin || (href !== "/admin/users" && href !== "/admin/storage"),
+  );
 
   return (
     <nav className="admin-navigation flex gap-2 overflow-x-auto pb-1 lg:grid lg:overflow-visible" aria-label="Admin navigation">
-      {items.map(({ href, label }) => {
+      {visibleItems.map(({ href, label }) => {
         const active = href === "/admin" ? pathname === href : pathname.startsWith(href);
         return (
           <Link

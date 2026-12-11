@@ -1,10 +1,12 @@
 import { AdminSignOut } from "@/components/admin-sign-out";
 import { AdminNavigation } from "@/components/admin-navigation";
 import { CollegeBrand } from "@/components/college-brand";
+import { isPrimaryAdminAccount } from "@/lib/admin-import-cleanup";
 import { requireAdmin } from "@/lib/require-admin";
 
 export default async function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const admin = await requireAdmin();
+  const isPrimaryAdmin = await isPrimaryAdminAccount(admin.id);
 
   return (
     <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
@@ -20,7 +22,7 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
       </header>
       <div className="mx-auto grid max-w-7xl gap-5 px-3 py-4 sm:gap-8 sm:px-6 sm:py-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:px-8 lg:py-10">
         <aside className="admin-navigation-shell min-w-0 rounded-2xl border border-[var(--line)] bg-white/80 p-2 shadow-sm lg:h-fit lg:p-3">
-          <AdminNavigation />
+          <AdminNavigation isPrimaryAdmin={isPrimaryAdmin} />
         </aside>
         <main className="min-w-0 overflow-hidden">{children}</main>
       </div>

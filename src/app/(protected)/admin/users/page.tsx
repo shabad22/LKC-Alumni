@@ -7,13 +7,13 @@ import { AdminPasswordResetForm } from "@/components/admin-password-reset-form";
 import { db } from "@/db";
 import { user } from "@/db/schema/auth";
 import { getAllowedAdminEmails, isPrimaryAdminEmail } from "@/lib/admin-access";
-import { requireAdmin } from "@/lib/require-admin";
+import { requirePrimaryAdmin } from "@/lib/require-admin";
 import { createAdminAccount, deleteAdminAccount, resetAdminPassword, updateAdminEmail } from "./actions";
 
 export const metadata: Metadata = { title: "Administrator accounts" };
 
 export default async function AdminUsersPage() {
-  const currentAdmin = await requireAdmin();
+  const currentAdmin = await requirePrimaryAdmin();
   const admins = await db
     .select({ id: user.id, name: user.name, email: user.email, createdAt: user.createdAt, isPrimaryAdmin: user.isPrimaryAdmin })
     .from(user)

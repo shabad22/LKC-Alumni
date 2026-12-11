@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getDriveConnection, getDriveFolderId } from "@/lib/google-drive";
-import { requireAdmin } from "@/lib/require-admin";
+import { requirePrimaryAdmin } from "@/lib/require-admin";
 
 export const metadata: Metadata = { title: "Media storage" };
 
@@ -16,7 +16,7 @@ const statusMessages: Record<string, string> = {
 };
 
 export default async function AdminStoragePage({ searchParams }: { searchParams: Promise<{ drive?: string }> }) {
-  await requireAdmin();
+  await requirePrimaryAdmin();
   const [{ drive }, connection] = await Promise.all([searchParams, getDriveConnection()]);
   const foldersConfigured = Boolean(
     getDriveFolderId("GOOGLE_DRIVE_PENDING_FOLDER_ID") &&

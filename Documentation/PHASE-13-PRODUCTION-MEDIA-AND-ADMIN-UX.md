@@ -12,6 +12,8 @@
   **ਪੰਜਾਬੀ:** Admin navigation ਹੁਣ ਮੌਜੂਦਾ page ਨੂੰ highlight ਕਰਦੀ ਹੈ ਅਤੇ phone screen ਉੱਤੇ horizontal scroll ਹੁੰਦੀ ਹੈ। Spreadsheet importer CSV ਅਤੇ `.xlsx` ਲੈਂਦਾ ਹੈ, mapped values ਦਾ preview ਦਿੰਦਾ ਹੈ ਅਤੇ profiles ਨੂੰ drafts ਵਜੋਂ save ਕਰਦਾ ਹੈ। Spreadsheet ਦੀਆਂ photos ਅਤੇ videos Google Drive links ਵਜੋਂ ਦਿਓ; workbook ਵਿੱਚ embed ਕੀਤੀ media upload ਨਹੀਂ ਹੁੰਦੀ। Protected owner individual imported profiles ਜਾਂ ਸਾਰੇ select ਕਰਕੇ bulk delete ਕਰ ਸਕਦਾ ਹੈ। Secondary admins ਨੂੰ delete controls ਨਹੀਂ ਦਿਖਦੇ ਅਤੇ server action ਉਨ੍ਹਾਂ ਦੀ deletion request ਨੂੰ ਵੀ ਰੱਦ ਕਰਦਾ ਹੈ। Profile ਹਟਾਉਣ ਵੇਲੇ ਜੁੜੀ uploaded Drive media Pending ਵਿੱਚ ਵਾਪਸ ਜਾਂਦੀ ਹੈ।
 - 🟩 **English:** Configured a 4.5 MB Server Action request limit to accommodate `.xlsx` files capped at 4 MB.
   **ਪੰਜਾਬੀ:** 4 MB ਤੱਕ ਦੀਆਂ `.xlsx` files ਲਈ Server Action request limit 4.5 MB ਕੀਤੀ।
+- 🟩 **English:** Admin accounts and Media storage navigation tabs and routes are restricted to the protected primary administrator. Secondary administrators cannot open these pages directly.
+  **ਪੰਜਾਬੀ:** Admin accounts ਅਤੇ Media storage ਦੀਆਂ navigation tabs ਅਤੇ pages protected primary administrator ਲਈ ਰਾਖਵੇਂ ਹਨ। Secondary admins ਇਹ pages ਦਾ direct link ਵੀ ਨਹੀਂ ਖੋਲ੍ਹ ਸਕਦੇ।
 - 🟩 **English:** `npm run build` and `git diff --check` pass for this change.
   **ਪੰਜਾਬੀ:** ਇਸ change ਲਈ `npm run build` ਅਤੇ `git diff --check` ਸਫਲ ਹਨ।
 - 🟧 **English:** Production deployment, spreadsheet upload, owner/secondary-admin permission review, bulk deletion, and phone-size browser review remain to be completed.
