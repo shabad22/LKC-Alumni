@@ -24,6 +24,7 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
             <Link className="whitespace-nowrap rounded-xl px-4 py-3 text-sm font-medium text-[var(--muted)] transition hover:bg-white hover:text-[var(--maroon)]" href="/admin/alumni">Alumni records</Link>
             <Link className="whitespace-nowrap rounded-xl px-4 py-3 text-sm font-medium text-[var(--muted)] transition hover:bg-white hover:text-[var(--maroon)]" href="/admin/import">Import CSV</Link>
             <Link className="whitespace-nowrap rounded-xl px-4 py-3 text-sm font-medium text-[var(--muted)] transition hover:bg-white hover:text-[var(--maroon)]" href="/admin/users">Admin accounts</Link>
+            <Link className="whitespace-nowrap rounded-xl px-4 py-3 text-sm font-medium text-[var(--muted)] transition hover:bg-white hover:text-[var(--maroon)]" href="/admin/storage">Media storage</Link>
           </nav>
         </aside>
         <main className="min-w-0">{children}</main>

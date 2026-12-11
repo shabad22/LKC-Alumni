@@ -25,9 +25,9 @@ export default function ShareStoryPage() {
           <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[var(--blue)]">What happens next</p>
           <ol className="mt-6 space-y-5">
             {[
-              ["01", "You submit", "Your details are saved privately as a draft."],
+              ["01", "You submit", "Your story and optional media are saved privately for the college team."],
               ["02", "LKC reviews", "An administrator checks the story and any needed details."],
-              ["03", "You approve publication", "The college records consent before publishing."],
+              ["03", "LKC confirms consent", "The college checks your publication consent before releasing the story."],
               ["04", "Your story goes live", "Only an approved, consent-granted profile appears publicly."],
             ].map(([number, title, description]) => (
               <li className="flex gap-4" key={number}>

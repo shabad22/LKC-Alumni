@@ -92,6 +92,11 @@ export function AlumniEditor({
 
       <section className="rounded-2xl border border-[var(--line)] bg-white p-6 sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--maroon)]">Review and publish</p>
+        {record?.submissionTokenExpiresAt ? (
+          <p className={`mt-4 rounded-xl border p-4 text-sm leading-6 ${record.publicationConsentGiven ? "border-emerald-200 bg-emerald-50 text-emerald-950" : "border-amber-200 bg-amber-50 text-amber-950"}`}>
+            Alumni public-site consent: <strong>{record.publicationConsentGiven ? "Confirmed on submission" : "Not confirmed"}</strong>. The record cannot be marked consent-granted for publication unless this confirmation is recorded.
+          </p>
+        ) : null}
         <div className="mt-6 grid gap-5 md:grid-cols-2">
           <label className="block text-sm font-medium">
             Consent status

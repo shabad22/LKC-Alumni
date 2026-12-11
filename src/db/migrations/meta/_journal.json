@@ -36,6 +36,20 @@
       "when": 1796838852193,
       "tag": "0004_fixed_ultron",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796964910503,
+      "tag": "0005_mushy_steve_rogers",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796965106995,
+      "tag": "0006_orange_ezekiel_stane",
+      "breakpoints": true
     }
   ]
 }

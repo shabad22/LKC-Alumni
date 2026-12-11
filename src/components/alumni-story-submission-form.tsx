@@ -1,27 +1,151 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState, useCallback, useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import type { AlumniStorySubmissionState } from "@/app/share-story/actions";
 
 type FormAction = (previous: AlumniStorySubmissionState, formData: FormData) => Promise<AlumniStorySubmissionState>;
+type UploadFile = { kind: "photo" | "video"; file: File };
 
 const fieldClass = "mt-2 w-full rounded-xl border border-[var(--line)] bg-white px-4 py-3 text-sm outline-none transition placeholder:text-[var(--muted)]/70 focus:border-[var(--blue)] focus:ring-2 focus:ring-[var(--blue)]/10";
 
 export function AlumniStorySubmissionForm({ action }: { action: FormAction }) {
   const [state, formAction, isPending] = useActionState(action, {});
+  const photoInput = useRef<HTMLInputElement>(null);
+  const videoInput = useRef<HTMLInputElement>(null);
+  const selectedFiles = useRef<UploadFile[]>([]);
+  const completedKinds = useRef(new Set<string>());
+  const uploadStarted = useRef(false);
+  const [uploadStatus, setUploadStatus] = useState<"idle" | "uploading" | "complete" | "error">("idle");
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadMessage, setUploadMessage] = useState("");
+  const [hasSelectedMedia, setHasSelectedMedia] = useState(false);
+
+  const uploadFiles = useCallback(async () => {
+    if (!state.submissionId || !state.uploadToken) {
+      setUploadStatus("complete");
+      return;
+    }
+    const tasks = selectedFiles.current.filter(({ kind }) => !completedKinds.current.has(kind));
+    if (!tasks.length) {
+      setUploadStatus("complete");
+      return;
+    }
+
+    uploadStarted.current = true;
+    setUploadStatus("uploading");
+    setUploadMessage("Uploading privately to LKC Alumni Pending…");
+    const allBytes = tasks.reduce((sum, item) => sum + item.file.size, 0);
+    let completedBytes = 0;
+
+    try {
+      for (const { kind, file } of tasks) {
+        const startResponse = await fetch("/api/story-uploads/initiate", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            submissionId: state.submissionId,
+            uploadToken: state.uploadToken,
+            kind,
+            name: file.name,
+            mimeType: file.type,
+            byteSize: file.size,
+          }),
+        });
+        const startPayload = await startResponse.json() as { error?: string; uploadId?: string; chunkSize?: number; nextOffset?: number; complete?: boolean };
+        if (startPayload.complete) {
+          completedKinds.current.add(kind);
+          completedBytes += file.size;
+          setUploadProgress(Math.min(100, Math.round((completedBytes / allBytes) * 100)));
+          continue;
+        }
+        if (!startResponse.ok || !startPayload.uploadId || !startPayload.chunkSize) throw new Error(startPayload.error ?? "Could not start the media upload.");
+
+        let offset = startPayload.nextOffset ?? 0;
+        while (offset < file.size) {
+          const end = Math.min(offset + startPayload.chunkSize, file.size);
+          const chunk = file.slice(offset, end);
+          const chunkResponse = await fetch("/api/story-uploads/" + encodeURIComponent(startPayload.uploadId), {
+            method: "PUT",
+            headers: {
+              "content-type": file.type,
+              "content-range": "bytes " + offset + "-" + (end - 1) + "/" + file.size,
+              "x-upload-token": state.uploadToken,
+            },
+            body: chunk,
+          });
+          const chunkPayload = await chunkResponse.json() as { error?: string; complete?: boolean; nextOffset?: number };
+          if (!chunkResponse.ok) throw new Error(chunkPayload.error ?? "The media upload was interrupted.");
+          if (chunkPayload.complete) {
+            offset = file.size;
+            completedKinds.current.add(kind);
+            completedBytes += file.size;
+            setUploadProgress(100);
+          } else {
+            const nextOffset = chunkPayload.nextOffset;
+            if (typeof nextOffset !== "number" || nextOffset <= offset || nextOffset > file.size) throw new Error("The upload server returned an invalid resume position.");
+            completedBytes += nextOffset - offset;
+            offset = nextOffset;
+            setUploadProgress(Math.min(99, Math.round((completedBytes / allBytes) * 100)));
+          }
+        }
+      }
+      setUploadProgress(100);
+      setUploadStatus("complete");
+      setUploadMessage("Your story and media are saved privately for LKC review.");
+    } catch (error) {
+      uploadStarted.current = false;
+      setUploadStatus("error");
+      setUploadMessage(error instanceof Error ? error.message : "The media upload failed. Please retry.");
+    }
+  }, [state.submissionId, state.uploadToken]);
+
+  useEffect(() => {
+    if (state.success && !uploadStarted.current && uploadStatus === "idle") void uploadFiles();
+  }, [state.success, uploadStatus, uploadFiles]);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    selectedFiles.current = [
+      ...(photoInput.current?.files?.[0] ? [{ kind: "photo" as const, file: photoInput.current.files[0] }] : []),
+      ...(videoInput.current?.files?.[0] ? [{ kind: "video" as const, file: videoInput.current.files[0] }] : []),
+    ];
+    setHasSelectedMedia(selectedFiles.current.length > 0);
+    completedKinds.current.clear();
+    uploadStarted.current = false;
+    setUploadProgress(0);
+    setUploadStatus("idle");
+    setUploadMessage("");
+    // Keep large media out of the Server Action request. The app proxies
+    // bounded resumable chunks to Drive after it creates the draft record.
+    formData.delete("photoFile");
+    formData.delete("videoFile");
+    startTransition(() => formAction(formData));
+  }
 
   if (state.success) {
     return (
       <section className="rounded-3xl border border-emerald-200 bg-emerald-50 p-7 sm:p-9" role="status">
         <span className="inline-flex size-11 items-center justify-center rounded-full bg-emerald-100 text-xl font-bold text-emerald-800" aria-hidden="true">✓</span>
         <h2 className="mt-5 font-serif text-3xl text-[var(--ink)]">Your story is with the LKC team.</h2>
-        <p className="mt-3 max-w-2xl text-sm leading-7 text-emerald-950">It has been saved privately as a draft. An administrator will review it. It will appear on the website only after the college approves it, confirms publication consent, and publishes it.</p>
+        <p className="mt-3 max-w-2xl text-sm leading-7 text-emerald-950">Your story stays private in the college review queue. It appears publicly only after an administrator approves the story, confirms publication consent, and publishes it.</p>
+        {uploadStatus === "uploading" || uploadStatus === "error" ? (
+          <div className="mt-6 max-w-xl rounded-2xl border border-emerald-200 bg-white p-5">
+            <p className={uploadStatus === "error" ? "text-sm leading-6 text-red-800" : "text-sm leading-6 text-emerald-900"} aria-live="polite">{uploadMessage}</p>
+            {uploadStatus === "uploading" ? <div className="mt-3 h-2 overflow-hidden rounded-full bg-emerald-100"><div className="h-full rounded-full bg-emerald-700 transition-all" style={{ width: String(uploadProgress) + "%" }} /></div> : null}
+            {uploadStatus === "error" ? <button className="mt-4 rounded-full bg-[var(--blue)] px-5 py-2.5 text-sm font-semibold text-white" onClick={() => { uploadStarted.current = false; void uploadFiles(); }} type="button">Retry media upload</button> : null}
+          </div>
+        ) : uploadStatus === "complete" && hasSelectedMedia ? (
+          <p className="mt-5 text-sm font-semibold text-emerald-900">{uploadMessage}</p>
+        ) : null}
       </section>
     );
   }
 
   return (
-    <form action={formAction} className="rounded-3xl border border-[var(--line)] bg-white p-6 shadow-[0_25px_70px_-55px_rgba(7,61,92,0.45)] sm:p-9">
+    <form className="rounded-3xl border border-[var(--line)] bg-white p-6 shadow-[0_25px_70px_-55px_rgba(7,61,92,0.45)] sm:p-9" onSubmit={handleSubmit}>
       {state.error ? <p className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-800" role="alert">{state.error}</p> : null}
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block text-sm font-semibold sm:col-span-2">
@@ -50,14 +174,28 @@ export function AlumniStorySubmissionForm({ action }: { action: FormAction }) {
         </label>
         <label className="block text-sm font-semibold sm:col-span-2">
           Your LKC journey <span className="text-[var(--saffron)]">*</span>
-          <textarea className={`${fieldClass} min-h-48 resize-y leading-7`} maxLength={10000} name="journey" placeholder="What do you remember most about LKC? What has your journey been since graduation?" required />
+          <textarea className={fieldClass + " min-h-48 resize-y leading-7"} maxLength={10000} name="journey" placeholder="What do you remember most about LKC? What has your journey been since graduation?" required />
           <span className="mt-2 block text-xs font-normal leading-5 text-[var(--muted)]">Up to 10,000 characters. You can include your studies, mentors, memories, career, and what LKC means to you.</span>
+        </label>
+        <label className="block text-sm font-semibold sm:col-span-2">
+          Profile photo (optional)
+          <input accept="image/jpeg,image/png,image/webp" className={fieldClass} name="photoFile" ref={photoInput} type="file" />
+          <span className="mt-2 block text-xs font-normal leading-5 text-[var(--muted)]">JPG, PNG, or WebP · maximum 15 MB</span>
+        </label>
+        <label className="block text-sm font-semibold sm:col-span-2">
+          Video message (optional)
+          <input accept="video/mp4,video/quicktime,video/webm" className={fieldClass} name="videoFile" ref={videoInput} type="file" />
+          <span className="mt-2 block text-xs font-normal leading-5 text-[var(--muted)]">MP4, MOV, or WebM · maximum 200 MB</span>
         </label>
       </div>
 
       <label className="mt-6 flex items-start gap-3 rounded-2xl bg-[var(--blue-wash)] p-4 text-sm leading-6 text-[var(--blue-deep)]">
         <input className="mt-1 size-4 shrink-0 accent-[var(--blue)]" name="submissionConsent" required type="checkbox" value="yes" />
-        <span>I confirm these details are accurate and agree to submit them to Lyallpur Khalsa College for review. I understand this story stays private until an administrator approves it, confirms publication consent, and publishes it.</span>
+        <span>I confirm these details and media are mine to share with Lyallpur Khalsa College for review.</span>
+      </label>
+      <label className="mt-3 flex items-start gap-3 rounded-2xl bg-[var(--blue-wash)] p-4 text-sm leading-6 text-[var(--blue-deep)]">
+        <input className="mt-1 size-4 shrink-0 accent-[var(--blue)]" name="publicationConsent" required type="checkbox" value="yes" />
+        <span>I consent to LKC publishing my story, profile photo, and video on the public alumni website after the college reviews and approves them.</span>
       </label>
 
       <div aria-hidden="true" className="sr-only">
@@ -65,9 +203,9 @@ export function AlumniStorySubmissionForm({ action }: { action: FormAction }) {
       </div>
 
       <button className="mt-7 inline-flex w-full items-center justify-center rounded-full bg-[var(--blue)] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[var(--blue-deep)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto" disabled={isPending} type="submit">
-        {isPending ? "Submitting your story…" : "Submit story for review"}
+        {isPending ? "Saving your story…" : "Submit story for review"}
       </button>
-      <p className="mt-4 text-xs leading-5 text-[var(--muted)]">All submissions start as private drafts with consent marked pending. Submission does not publish your story.</p>
+      <p className="mt-4 text-xs leading-5 text-[var(--muted)]">Submissions begin as private drafts. Your photo and video, if provided, upload directly to the restricted LKC Alumni Pending folder.</p>
     </form>
   );
 }

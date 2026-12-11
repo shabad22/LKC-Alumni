@@ -1,0 +1,1 @@
+ALTER TABLE "alumni" ADD COLUMN "publication_consent_given" boolean DEFAULT false NOT NULL;

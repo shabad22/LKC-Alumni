@@ -78,8 +78,10 @@ The Lyallpur Khalsa College alumni website, built with Next.js App Router, Bette
 ## Public alumni story submissions
 
 - Alumni can submit their name, department, passing batch, current designation, workplace/location, and LKC journey at `/share-story`.
+- The public form optionally accepts a profile photo and one video message. Media uploads use resumable, 4 MiB server-proxied chunks and land in the restricted `LKC Alumni Pending` Drive folder.
 - Every submission is saved as a private `draft` with consent `pending`; no public submission can choose its publication or consent status.
-- Admins review submissions under **Admin → Alumni records → Drafts**. To publish, edit the record, confirm consent as **Granted**, select **Published**, and save. Records can also remain drafts or be archived.
+- Admins review submissions under **Admin → Alumni records → Drafts**. To publish, edit the record, confirm consent as **Granted**, select **Published**, and save. Uploaded Drive media moves to the configured public photos/videos folder on publish and back to Pending when archived or unpublished.
+- The protected owner connects Google Drive under **Admin → Media storage**. Configure the OAuth client, encryption key, and the three folder IDs in the server environment first. See [Documentation/PHASE-12-DRIVE-MEDIA-WORKFLOW.md](Documentation/PHASE-12-DRIVE-MEDIA-WORKFLOW.md).
 
 ## Phase-by-phase documentation
 

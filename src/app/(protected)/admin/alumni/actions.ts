@@ -6,6 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { db } from "@/db";
 import { alumni, alumniMedia } from "@/db/schema";
 import { isAlumniPhotoUrl, isAlumniStatus, isConsentStatus, makeAlumniSlug } from "@/lib/alumni-validation";
+import { getDriveFolderId, moveDriveFile, restoreDriveFileParents } from "@/lib/google-drive";
 import { requireAdmin } from "@/lib/require-admin";
 
 type MediaInput = { type: "video" | "audio"; url: string };
@@ -217,10 +218,36 @@ export async function updateAlumni(id: string, _previous: AlumniSaveState, formD
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Check the profile fields and try again." };
   }
-  const [existing] = await db.select({ id: alumni.id }).from(alumni).where(eq(alumni.id, id)).limit(1);
+  const [existing] = await db.select({ id: alumni.id, photoUrl: alumni.photoUrl, photoDriveFileId: alumni.photoDriveFileId, submissionTokenExpiresAt: alumni.submissionTokenExpiresAt, publicationConsentGiven: alumni.publicationConsentGiven }).from(alumni).where(eq(alumni.id, id)).limit(1);
   if (!existing) notFound();
+  if (existing.submissionTokenExpiresAt && values.consentStatus === "granted" && !existing.publicationConsentGiven) {
+    return { error: "This alumnus has not consented to public website publication. Obtain their consent before granting publication." };
+  }
+
+  const currentMedia = await db.select().from(alumniMedia).where(eq(alumniMedia.alumniId, id));
+  const publicStatus = values.status === "published" && values.consentStatus === "granted";
+  const hasDriveAssets = Boolean(existing.photoDriveFileId || currentMedia.some((item) => item.googleDriveFileId));
+  const movedFiles: { id: string; parents: string[] }[] = [];
 
   try {
+    if (hasDriveAssets) {
+      const pendingFolder = getDriveFolderId("GOOGLE_DRIVE_PENDING_FOLDER_ID");
+      const photoTarget = publicStatus ? getDriveFolderId("GOOGLE_DRIVE_PUBLIC_PHOTO_FOLDER_ID") : pendingFolder;
+      const videoTarget = publicStatus ? getDriveFolderId("GOOGLE_DRIVE_PUBLIC_VIDEO_FOLDER_ID") : pendingFolder;
+      if (existing.photoDriveFileId) {
+        const keepPhoto = values.photoUrl === existing.photoUrl;
+        const parents = await moveDriveFile(existing.photoDriveFileId, publicStatus && keepPhoto ? photoTarget : pendingFolder);
+        if (parents) movedFiles.push({ id: existing.photoDriveFileId, parents });
+      }
+      for (const item of currentMedia) {
+        if (item.googleDriveFileId) {
+          const remainsOnRecord = values.media.some((mediaItem) => mediaItem.url === item.mediaUrl);
+          const target = publicStatus && remainsOnRecord ? (item.mediaType === "video" ? videoTarget : photoTarget) : pendingFolder;
+          const parents = await moveDriveFile(item.googleDriveFileId, target);
+          if (parents) movedFiles.push({ id: item.googleDriveFileId, parents });
+        }
+      }
+    }
     await db.transaction(async (tx) => {
       await tx.update(alumni).set({
         name: values.name,
@@ -230,6 +257,7 @@ export async function updateAlumni(id: string, _previous: AlumniSaveState, formD
         organization: values.organization,
         currentLocation: values.currentLocation,
         photoUrl: values.photoUrl,
+        photoDriveFileId: values.photoUrl === existing.photoUrl ? existing.photoDriveFileId : null,
         journey: values.journey,
         sourceLabel: values.sourceLabel,
         sourceUrl: values.sourceUrl,
@@ -242,8 +270,16 @@ export async function updateAlumni(id: string, _previous: AlumniSaveState, formD
 
       await syncMedia(tx, id, values.media, values.mediaCaption, values.status);
     });
-  } catch {
-    return { error: "The record could not be updated. Check the fields and database connection, then try again." };
+  } catch (error) {
+    for (const moved of movedFiles.reverse()) {
+      try {
+        await restoreDriveFileParents(moved.id, moved.parents);
+      } catch (rollbackError) {
+        console.error("Drive media rollback failed:", rollbackError instanceof Error ? rollbackError.message : "Unknown error");
+      }
+    }
+    console.error("Alumni record or media update failed:", error instanceof Error ? error.message : "Unknown error");
+    return { error: "The record could not be updated. Check the database and Google Drive connection, folder IDs, and access permissions." };
   }
 
   refreshAdminPaths(id);
@@ -254,6 +290,34 @@ export async function deleteAlumni(id: string, _formData: FormData) {
   await requireAdmin();
   void _formData;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  const [record] = await db.select({ photoDriveFileId: alumni.photoDriveFileId }).from(alumni).where(eq(alumni.id, id)).limit(1);
+  const media = await db.select({ googleDriveFileId: alumniMedia.googleDriveFileId }).from(alumniMedia).where(eq(alumniMedia.alumniId, id));
+  const pendingFolder = record?.photoDriveFileId || media.some((item) => item.googleDriveFileId)
+    ? getDriveFolderId("GOOGLE_DRIVE_PENDING_FOLDER_ID")
+    : null;
+  if (pendingFolder) {
+    const movedFiles: { id: string; parents: string[] }[] = [];
+    try {
+      if (record?.photoDriveFileId) {
+        const parents = await moveDriveFile(record.photoDriveFileId, pendingFolder);
+        if (parents) movedFiles.push({ id: record.photoDriveFileId, parents });
+      }
+      for (const item of media) {
+        if (!item.googleDriveFileId) continue;
+        const parents = await moveDriveFile(item.googleDriveFileId, pendingFolder);
+        if (parents) movedFiles.push({ id: item.googleDriveFileId, parents });
+      }
+    } catch {
+      for (const moved of movedFiles.reverse()) {
+        try {
+          await restoreDriveFileParents(moved.id, moved.parents);
+        } catch (rollbackError) {
+          console.error("Drive media rollback failed during record removal:", rollbackError instanceof Error ? rollbackError.message : "Unknown error");
+        }
+      }
+      redirect(`/admin/alumni/${id}?error=drive-move`);
+    }
+  }
   await db.delete(alumni).where(eq(alumni.id, id));
   refreshAdminPaths(id);
   redirect("/admin/alumni");

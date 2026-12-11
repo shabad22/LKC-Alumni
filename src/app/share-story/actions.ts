@@ -5,8 +5,9 @@ import { revalidatePath } from "next/cache";
 import { db, hasDatabaseUrl } from "@/db";
 import { alumni } from "@/db/schema";
 import { makeAlumniSlug } from "@/lib/alumni-validation";
+import { createUploadToken, hashUploadToken } from "@/lib/google-drive";
 
-export type AlumniStorySubmissionState = { error?: string; success?: boolean };
+export type AlumniStorySubmissionState = { error?: string; success?: boolean; submissionId?: string; uploadToken?: string };
 
 function readText(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -54,10 +55,14 @@ export async function submitAlumniStory(
   if (formData.get("submissionConsent") !== "yes") {
     return { error: "Please confirm that you understand the review and publication process." };
   }
+  if (formData.get("publicationConsent") !== "yes") {
+    return { error: "Please confirm whether you consent to public website publication after LKC approval." };
+  }
 
   try {
     const slug = await getAvailableSlug(name, batchLabel);
-    await db.insert(alumni).values({
+    const uploadToken = createUploadToken();
+    const [created] = await db.insert(alumni).values({
       name,
       slug,
       department: department || null,
@@ -69,15 +74,18 @@ export async function submitAlumniStory(
       sourceLabel: "Public alumni submission",
       status: "draft",
       consentStatus: "pending",
+      publicationConsentGiven: true,
       featured: false,
       publishedAt: null,
-    });
+      submissionTokenHash: hashUploadToken(uploadToken),
+      submissionTokenExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    }).returning({ id: alumni.id });
+
+    revalidatePath("/admin");
+    revalidatePath("/admin/alumni");
+    return { success: true, submissionId: created.id, uploadToken };
   } catch (error) {
     console.error("Public alumni story submission failed:", error instanceof Error ? error.message : error);
     return { error: "We could not save your story right now. Please try again." };
   }
-
-  revalidatePath("/admin");
-  revalidatePath("/admin/alumni");
-  return { success: true };
 }
