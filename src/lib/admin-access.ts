@@ -10,7 +10,7 @@ export function isAllowedAdminEmail(email: string) {
 }
 
 export function isPrimaryAdminEmail(email: string) {
-  const primaryAdminEmail = getAllowedAdminEmails()[0];
+  const primaryAdminEmail = (process.env.PRIMARY_ADMIN_EMAIL ?? getAllowedAdminEmails()[0] ?? "").trim().toLowerCase();
   return Boolean(primaryAdminEmail && primaryAdminEmail === email.trim().toLowerCase());
 }
 

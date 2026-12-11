@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { desc, eq } from "drizzle-orm";
 import { AdminAccountForm } from "@/components/admin-account-form";
 import { AdminAccountDeleteButton } from "@/components/admin-account-delete-button";
+import { AdminEmailForm } from "@/components/admin-email-form";
 import { db } from "@/db";
 import { user } from "@/db/schema/auth";
-import { isPrimaryAdminEmail } from "@/lib/admin-access";
+import { getAllowedAdminEmails, isPrimaryAdminEmail } from "@/lib/admin-access";
 import { requireAdmin } from "@/lib/require-admin";
-import { createAdminAccount, deleteAdminAccount } from "./actions";
+import { createAdminAccount, deleteAdminAccount, updateAdminEmail } from "./actions";
 
 export const metadata: Metadata = { title: "Administrator accounts" };
 
@@ -18,6 +19,8 @@ export default async function AdminUsersPage() {
     .where(eq(user.role, "admin"))
     .orderBy(desc(user.createdAt));
   const hasPinnedPrimary = admins.some((admin) => admin.isPrimaryAdmin);
+  const primaryEmail = (process.env.PRIMARY_ADMIN_EMAIL ?? getAllowedAdminEmails()[0] ?? "").toLowerCase();
+  const canManageAdmins = currentAdmin.role?.split(",").includes("admin") && admins.some((admin) => admin.id === currentAdmin.id && admin.isPrimaryAdmin);
 
   return (
     <div>
@@ -27,7 +30,9 @@ export default async function AdminUsersPage() {
         <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--muted)]">Create additional trusted administrators. Each account is created directly with an admin role; there is no public registration page.</p>
       </div>
 
-      <AdminAccountForm action={createAdminAccount} />
+      {canManageAdmins ? <AdminAccountForm action={createAdminAccount} /> : (
+        <p className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-950">Only the protected owner account can create, update, or remove administrator accounts.</p>
+      )}
 
       <section className="mt-8 rounded-2xl border border-[var(--line)] bg-white p-6 sm:p-8">
         <h2 className="font-serif text-2xl">Current administrators</h2>
@@ -35,15 +40,24 @@ export default async function AdminUsersPage() {
           <ul className="mt-5 divide-y divide-[var(--line)]">
             {admins.map((admin) => (
               <li className="flex flex-col gap-1 py-4 sm:flex-row sm:items-center sm:justify-between" key={admin.id}>
-                <span className="font-medium">{admin.name}<span className="mt-1 block text-sm font-normal text-[var(--muted)] sm:inline sm:pl-3">{admin.email}</span></span>
+                <div>
+                  <span className="font-medium">{admin.name}<span className="mt-1 block text-sm font-normal text-[var(--muted)] sm:inline sm:pl-3">{admin.email}</span></span>
+                  {canManageAdmins && (admin.isPrimaryAdmin || (!hasPinnedPrimary && isPrimaryAdminEmail(admin.email)) || admin.id !== currentAdmin.id) ? (
+                    <div className="mt-2">
+                      <AdminEmailForm action={updateAdminEmail} currentEmail={admin.email} isPrimary={admin.isPrimaryAdmin || (!hasPinnedPrimary && isPrimaryAdminEmail(admin.email))} primaryEmail={primaryEmail} userId={admin.id} />
+                    </div>
+                  ) : null}
+                </div>
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="text-xs text-[var(--muted)]">Added {admin.createdAt.toLocaleDateString("en-IN")}</span>
                   {admin.isPrimaryAdmin || (!hasPinnedPrimary && isPrimaryAdminEmail(admin.email)) ? (
                     <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">Primary admin · protected</span>
                   ) : admin.id === currentAdmin.id ? (
                     <span className="rounded-full bg-[var(--paper)] px-3 py-1 text-xs font-semibold text-[var(--muted)]">Current account</span>
-                  ) : (
+                  ) : canManageAdmins ? (
                     <AdminAccountDeleteButton email={admin.email} userId={admin.id} action={deleteAdminAccount} />
+                  ) : (
+                    <span className="text-xs text-[var(--muted)]">Owner managed</span>
                   )}
                 </div>
               </li>

@@ -24,21 +24,31 @@ export async function requireAdmin() {
 
   if (!allowedByEmail && !hasAdminRole) redirect("/sign-in");
 
-  // Promote and permanently mark the original administrator so the protected
-  // account remains identifiable even if the environment allowlist is reordered.
+  // Pin the official owner by configured email. The permanent marker follows
+  // the account if its email is changed later.
   if (isPrimaryAdminEmail(session.user.email)) {
-    const [account] = await db
-      .select({ role: user.role, isPrimaryAdmin: user.isPrimaryAdmin })
-      .from(user)
-      .where(eq(user.id, session.user.id))
-      .limit(1);
-
-    if (account && (!account.isPrimaryAdmin || account.role !== "admin")) {
-      await db.update(user).set({ role: "admin", isPrimaryAdmin: true }).where(eq(user.id, session.user.id));
-    }
+    await db.transaction(async (tx) => {
+      await tx.update(user).set({ isPrimaryAdmin: false }).where(eq(user.isPrimaryAdmin, true));
+      await tx.update(user).set({ role: "admin", isPrimaryAdmin: true }).where(eq(user.id, session.user.id));
+    });
   } else if (allowedByEmail && !hasAdminRole) {
     await db.update(user).set({ role: "admin" }).where(eq(user.id, session.user.id));
   }
 
   return session.user;
+}
+
+export async function requirePrimaryAdmin() {
+  const currentAdmin = await requireAdmin();
+  const [account] = await db
+    .select({ isPrimaryAdmin: user.isPrimaryAdmin })
+    .from(user)
+    .where(eq(user.id, currentAdmin.id))
+    .limit(1);
+
+  if (!account?.isPrimaryAdmin) {
+    redirect("/admin?error=owner-only");
+  }
+
+  return currentAdmin;
 }

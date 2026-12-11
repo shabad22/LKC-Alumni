@@ -22,7 +22,8 @@ The Lyallpur Khalsa College alumni website, built with Next.js App Router, Bette
    - `DATABASE_URL_UNPOOLED`: Neon direct connection string for Drizzle migrations.
    - `BETTER_AUTH_SECRET`: a private, random secret of at least 32 characters.
    - `BETTER_AUTH_URL`: `http://localhost:3000` for local development.
-   - `ADMIN_EMAILS`: comma-separated email addresses allowed to administer the site.
+   - `PRIMARY_ADMIN_EMAIL`: the permanent, non-deletable owner admin email (set to `edata@lkc.ac.in` for LKC).
+   - `ADMIN_EMAILS`: comma-separated approved admin emails; keep the primary owner address included.
    - `ADMIN_SETUP_CODE`: a private bootstrap code for the first administrator account.
 
    Keep `.env.local` private. It is ignored by Git. Generate private values with:
@@ -71,8 +72,8 @@ The Lyallpur Khalsa College alumni website, built with Next.js App Router, Bette
 - Public sign-up remains disabled.
 - An authenticated administrator can create additional administrator accounts at `/admin/users`.
 - New accounts receive the `admin` role in Better Auth and must use a 12-character minimum initial password.
-- The original `ADMIN_EMAILS` account is promoted to the database admin role on its first authenticated admin request.
-- The first email in `ADMIN_EMAILS` is permanently marked as the protected primary administrator on its first admin request. Other administrator accounts can be removed from **Admin accounts**.
+- The account matching `PRIMARY_ADMIN_EMAIL` is promoted and marked as the protected owner on its first authenticated admin request.
+- `PRIMARY_ADMIN_EMAIL` is permanently marked as the protected owner admin on its first admin request. The owner can create/delete other admins and update their email addresses from **Admin accounts**. The protected account can be moved to the configured owner email without replacing its password.
 
 ## Public alumni story submissions
 
@@ -95,6 +96,8 @@ See [Documentation/PHASE-08-CSV-IMPORT-TEMPLATE.md](Documentation/PHASE-08-CSV-I
 See [Documentation/PHASE-09-ADMIN-ACCOUNT-REMOVAL.md](Documentation/PHASE-09-ADMIN-ACCOUNT-REMOVAL.md) for primary-admin protection and secondary-admin removal checks.
 
 See [Documentation/PHASE-10-PUBLIC-STORY-SUBMISSIONS.md](Documentation/PHASE-10-PUBLIC-STORY-SUBMISSIONS.md) for the alumni submission and moderation workflow.
+
+See [Documentation/PHASE-11-OFFICIAL-OWNER-ADMIN.md](Documentation/PHASE-11-OFFICIAL-OWNER-ADMIN.md) for the permanent `edata@lkc.ac.in` owner account, admin email updates, and verification steps.
 
 ## Curated alumni profiles
 
