@@ -1,7 +1,7 @@
 "use server";
 
 import { parse } from "csv-parse/sync";
-import { and, eq, inArray, isNotNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import readXlsxFile from "read-excel-file/node";
 import { db } from "@/db";
@@ -13,8 +13,7 @@ import {
   makeAlumniSlug,
   normalizeAlumniIdentity,
 } from "@/lib/alumni-validation";
-import { requireAdmin, requirePrimaryAdmin } from "@/lib/require-admin";
-import { getDriveFolderId, moveDriveFile, restoreDriveFileParents } from "@/lib/google-drive";
+import { requireAdmin } from "@/lib/require-admin";
 
 const MAX_CSV_BYTES = 400_000;
 const MAX_SPREADSHEET_BYTES = 4_000_000;
@@ -58,7 +57,6 @@ export type ImportResultState = {
   invalid?: number;
 };
 
-export type DeleteImportedState = { error?: string; message?: string };
 
 type RawCsvRecord = Record<string, string | undefined>;
 
@@ -358,71 +356,5 @@ export async function importAlumniCsv(
     skipped,
     invalid,
     message: `Import complete: ${imported} created, ${updated} updated, ${skipped} skipped, ${invalid} invalid. New records remain drafts.`,
-  };
-}
-
-export async function deleteImportedAlumni(
-  _previous: DeleteImportedState,
-  formData: FormData,
-): Promise<DeleteImportedState> {
-  await requirePrimaryAdmin();
-  const submittedIds = formData.getAll("recordIds");
-  if (submittedIds.length === 0) return { error: "Select at least one imported profile to delete." };
-  if (submittedIds.length > 10_000 || submittedIds.some((id) => typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id))) {
-    return { error: "The selected profile list is invalid. Refresh the page and select the records again." };
-  }
-  const ids = [...new Set(submittedIds as string[])];
-  const selected = await db.select({ id: alumni.id, photoDriveFileId: alumni.photoDriveFileId })
-    .from(alumni)
-    .where(and(inArray(alumni.id, ids), isNotNull(alumni.sourceRowNumber)));
-  if (selected.length !== ids.length) {
-    return { error: "Some selected profiles have changed or are no longer eligible. Refresh the page and try again." };
-  }
-
-  const selectedMedia = await db.select({ googleDriveFileId: alumniMedia.googleDriveFileId })
-    .from(alumniMedia)
-    .where(inArray(alumniMedia.alumniId, ids));
-  const driveFileIds = [...new Set([
-    ...selected.map((record) => record.photoDriveFileId),
-    ...selectedMedia.map((media) => media.googleDriveFileId),
-  ].filter((id): id is string => Boolean(id)))];
-  const movedFiles: { id: string; parents: string[] }[] = [];
-
-  let deleted: { id: string }[];
-  try {
-    if (driveFileIds.length) {
-      const pendingFolder = getDriveFolderId("GOOGLE_DRIVE_PENDING_FOLDER_ID");
-      for (const fileId of driveFileIds) {
-        const parents = await moveDriveFile(fileId, pendingFolder);
-        if (parents) movedFiles.push({ id: fileId, parents });
-      }
-    }
-
-    deleted = await db.transaction(async (tx) => {
-      const records = await tx.delete(alumni)
-        .where(and(inArray(alumni.id, ids), isNotNull(alumni.sourceRowNumber)))
-        .returning({ id: alumni.id });
-      if (records.length !== ids.length) throw new Error("The selected profiles changed during deletion.");
-      return records;
-    });
-  } catch (error) {
-    for (const moved of movedFiles.reverse()) {
-      try {
-        await restoreDriveFileParents(moved.id, moved.parents);
-      } catch (rollbackError) {
-        console.error("Drive media rollback failed during bulk profile removal:", rollbackError instanceof Error ? rollbackError.message : "Unknown error");
-      }
-    }
-    console.error("Bulk alumni removal failed:", error instanceof Error ? error.message : "Unknown error");
-    return { error: "The selected profiles could not be deleted. No profile changes were saved; refresh and try again." };
-  }
-
-  revalidatePath("/admin");
-  revalidatePath("/admin/alumni");
-  revalidatePath("/admin/import");
-  revalidatePath("/alumni");
-  revalidatePath("/");
-  return {
-    message: `Deleted ${deleted.length} selected spreadsheet profile${deleted.length === 1 ? "" : "s"}. Any uploaded Drive media was returned to the Pending folder.`,
   };
 }

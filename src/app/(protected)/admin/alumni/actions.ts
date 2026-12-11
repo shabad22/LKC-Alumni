@@ -1,6 +1,6 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/db";
@@ -11,6 +11,7 @@ import { requireAdmin, requirePrimaryAdmin } from "@/lib/require-admin";
 
 type MediaInput = { type: "video" | "audio"; url: string };
 export type AlumniSaveState = { error?: string };
+export type DeleteAlumniState = { error?: string; message?: string };
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 function readText(formData: FormData, key: string) {
@@ -209,7 +210,7 @@ export async function createAlumni(_previous: AlumniSaveState, formData: FormDat
 }
 
 export async function updateAlumni(id: string, _previous: AlumniSaveState, formData: FormData): Promise<AlumniSaveState> {
-  await requireAdmin();
+  await requirePrimaryAdmin();
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
 
   let values: ReturnType<typeof readAlumniForm>;
@@ -286,39 +287,63 @@ export async function updateAlumni(id: string, _previous: AlumniSaveState, formD
   redirect(`/admin/alumni/${id}/preview`);
 }
 
-export async function deleteAlumni(id: string, _formData: FormData) {
+export async function deleteSelectedAlumni(
+  _previous: DeleteAlumniState,
+  formData: FormData,
+): Promise<DeleteAlumniState> {
   await requirePrimaryAdmin();
-  void _formData;
-  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const [record] = await db.select({ photoDriveFileId: alumni.photoDriveFileId }).from(alumni).where(eq(alumni.id, id)).limit(1);
-  const media = await db.select({ googleDriveFileId: alumniMedia.googleDriveFileId }).from(alumniMedia).where(eq(alumniMedia.alumniId, id));
-  const pendingFolder = record?.photoDriveFileId || media.some((item) => item.googleDriveFileId)
-    ? getDriveFolderId("GOOGLE_DRIVE_PENDING_FOLDER_ID")
-    : null;
-  if (pendingFolder) {
-    const movedFiles: { id: string; parents: string[] }[] = [];
-    try {
-      if (record?.photoDriveFileId) {
-        const parents = await moveDriveFile(record.photoDriveFileId, pendingFolder);
-        if (parents) movedFiles.push({ id: record.photoDriveFileId, parents });
-      }
-      for (const item of media) {
-        if (!item.googleDriveFileId) continue;
-        const parents = await moveDriveFile(item.googleDriveFileId, pendingFolder);
-        if (parents) movedFiles.push({ id: item.googleDriveFileId, parents });
-      }
-    } catch {
-      for (const moved of movedFiles.reverse()) {
-        try {
-          await restoreDriveFileParents(moved.id, moved.parents);
-        } catch (rollbackError) {
-          console.error("Drive media rollback failed during record removal:", rollbackError instanceof Error ? rollbackError.message : "Unknown error");
-        }
-      }
-      redirect(`/admin/alumni/${id}?error=drive-move`);
-    }
+  const submittedIds = formData.getAll("recordIds");
+  if (!submittedIds.length) return { error: "Select at least one alumni record to delete." };
+  if (submittedIds.length > 250 || submittedIds.some((value) => typeof value !== "string" || !/^[0-9a-f-]{36}$/i.test(value))) {
+    return { error: "The selected record list is invalid. Refresh the page and select records again." };
   }
-  await db.delete(alumni).where(eq(alumni.id, id));
-  refreshAdminPaths(id);
-  redirect("/admin/alumni");
+  const ids = [...new Set(submittedIds as string[])];
+  const selected = await db.select({ id: alumni.id, photoDriveFileId: alumni.photoDriveFileId })
+    .from(alumni)
+    .where(inArray(alumni.id, ids));
+  if (selected.length !== ids.length) {
+    return { error: "Some selected profiles have changed. Refresh the list and try again." };
+  }
+  const media = await db.select({ googleDriveFileId: alumniMedia.googleDriveFileId })
+    .from(alumniMedia)
+    .where(inArray(alumniMedia.alumniId, ids));
+  const driveFileIds = [...new Set([
+    ...selected.map((record) => record.photoDriveFileId),
+    ...media.map((item) => item.googleDriveFileId),
+  ].filter((fileId): fileId is string => Boolean(fileId)))];
+  const movedFiles: { id: string; parents: string[] }[] = [];
+
+  let deleted: { id: string }[];
+  try {
+    if (driveFileIds.length) {
+      const pendingFolder = getDriveFolderId("GOOGLE_DRIVE_PENDING_FOLDER_ID");
+      for (const fileId of driveFileIds) {
+        const parents = await moveDriveFile(fileId, pendingFolder);
+        if (parents) movedFiles.push({ id: fileId, parents });
+      }
+    }
+    deleted = await db.transaction(async (tx) => {
+      const records = await tx.delete(alumni).where(inArray(alumni.id, ids)).returning({ id: alumni.id });
+      if (records.length !== ids.length) throw new Error("One or more selected records changed during deletion.");
+      return records;
+    });
+  } catch (error) {
+    for (const moved of movedFiles.reverse()) {
+      try {
+        await restoreDriveFileParents(moved.id, moved.parents);
+      } catch (rollbackError) {
+        console.error("Drive media rollback failed during selected record removal:", rollbackError instanceof Error ? rollbackError.message : "Unknown error");
+      }
+    }
+    console.error("Selected alumni removal failed:", error instanceof Error ? error.message : "Unknown error");
+    return { error: "The selected profiles could not be deleted. Refresh and try again." };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/alumni");
+  revalidatePath("/alumni");
+  revalidatePath("/");
+  return {
+    message: `Permanently deleted ${deleted.length} selected profile${deleted.length === 1 ? "" : "s"}. Uploaded Drive media, if any, was returned to Pending.`,
+  };
 }

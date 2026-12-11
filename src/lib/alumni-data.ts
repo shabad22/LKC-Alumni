@@ -48,6 +48,8 @@ export async function getAlumniRecords(options: {
     .limit(250);
 }
 
+export type AdminAlumniRecord = Awaited<ReturnType<typeof getAlumniRecords>>[number];
+
 export async function getPublishedAlumniRecords(limit = 6) {
   return db
     .select({

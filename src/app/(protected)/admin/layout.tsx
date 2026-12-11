@@ -1,7 +1,7 @@
 import { AdminSignOut } from "@/components/admin-sign-out";
 import { AdminNavigation } from "@/components/admin-navigation";
 import { CollegeBrand } from "@/components/college-brand";
-import { isPrimaryAdminAccount } from "@/lib/admin-import-cleanup";
+import { isPrimaryAdminAccount } from "@/lib/admin-ownership";
 import { requireAdmin } from "@/lib/require-admin";
 
 export default async function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {

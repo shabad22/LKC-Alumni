@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdminAlumniRecordsTable } from "@/components/admin-alumni-records-table";
 import { getAlumniRecords } from "@/lib/alumni-data";
-import { isAlumniStatus, type AlumniStatus } from "@/lib/alumni-validation";
+import { isAlumniStatus } from "@/lib/alumni-validation";
+import { isPrimaryAdminAccount } from "@/lib/admin-ownership";
+import { requireAdmin } from "@/lib/require-admin";
 
 export const metadata: Metadata = { title: "Alumni records" };
 
@@ -10,12 +13,6 @@ type StatusFilter = (typeof statuses)[number];
 
 function isStatusFilter(value: string | undefined): value is StatusFilter {
   return statuses.some((status) => status === value);
-}
-
-function statusStyle(status: AlumniStatus) {
-  if (status === "published") return "bg-emerald-100 text-emerald-900";
-  if (status === "archived") return "bg-stone-200 text-stone-700";
-  return "bg-amber-100 text-amber-900";
 }
 
 export default async function AlumniRecordsPage({
@@ -30,6 +27,8 @@ export default async function AlumniRecordsPage({
     query,
     status: selectedStatus === "all" ? "all" : isAlumniStatus(selectedStatus) ? selectedStatus : "all",
   });
+  const admin = await requireAdmin();
+  const canDelete = await isPrimaryAdminAccount(admin.id);
 
   return (
     <div>
@@ -69,40 +68,7 @@ export default async function AlumniRecordsPage({
           <p className="text-sm font-semibold">{records.length === 250 ? "250+" : records.length} record{records.length === 1 ? "" : "s"}</p>
           <p className="text-xs text-[var(--muted)]">Showing up to 250 at a time</p>
         </div>
-        {records.length ? (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] border-collapse text-left text-sm">
-              <thead className="bg-[var(--paper)] text-xs uppercase tracking-[0.1em] text-[var(--muted)]">
-                <tr>
-                  <th className="px-5 py-3">Alumnus</th>
-                  <th className="px-5 py-3">Department / batch</th>
-                  <th className="px-5 py-3">Current role</th>
-                  <th className="px-5 py-3">Consent</th>
-                  <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3"><span className="sr-only">Actions</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {records.map((record) => (
-                  <tr className="border-t border-[var(--line)]" key={record.id}>
-                    <td className="px-5 py-4">
-                      <p className="font-semibold">{record.name}</p>
-                      <p className="mt-1 text-xs text-[var(--muted)]">{record.currentLocation || "Location not added"}</p>
-                    </td>
-                    <td className="px-5 py-4">
-                      <p>{record.department || "Department not added"}</p>
-                      <p className="mt-1 text-xs text-[var(--muted)]">{record.batchLabel || "Batch not added"}</p>
-                    </td>
-                    <td className="px-5 py-4">{record.currentDesignation || "Not added"}</td>
-                    <td className="px-5 py-4 text-xs capitalize">{record.consentStatus}</td>
-                    <td className="px-5 py-4"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${statusStyle(record.status)}`}>{record.status}</span></td>
-                    <td className="px-5 py-4 text-right"><Link className="font-semibold text-[var(--maroon)] hover:underline" href={`/admin/alumni/${record.id}`}>Edit</Link></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
+        {records.length ? <AdminAlumniRecordsTable canDelete={canDelete} records={records} /> : (
           <div className="px-6 py-16 text-center">
             <p className="font-serif text-2xl">No alumni records found</p>
             <p className="mt-2 text-sm text-[var(--muted)]">Try a different search, import your spreadsheet, or add the first record.</p>

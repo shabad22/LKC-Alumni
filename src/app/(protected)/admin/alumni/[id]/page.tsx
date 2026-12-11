@@ -2,18 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlumniEditor } from "@/components/alumni-editor";
-import { DeleteAlumniButton } from "@/components/delete-alumni-button";
-import { deleteAlumni, updateAlumni } from "@/app/(protected)/admin/alumni/actions";
+import { updateAlumni } from "@/app/(protected)/admin/alumni/actions";
 import { getAlumniRecord } from "@/lib/alumni-data";
-import { isPrimaryAdminAccount } from "@/lib/admin-import-cleanup";
-import { requireAdmin } from "@/lib/require-admin";
+import { requirePrimaryAdmin } from "@/lib/require-admin";
 
 export const metadata: Metadata = { title: "Edit alumni record" };
 
 export default async function EditAlumniPage({ params }: { params: Promise<{ id: string }> }) {
+  await requirePrimaryAdmin();
   const { id } = await params;
-  const currentAdmin = await requireAdmin();
-  const canDelete = await isPrimaryAdminAccount(currentAdmin.id);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const record = await getAlumniRecord(id);
   if (!record) notFound();
@@ -32,11 +29,6 @@ export default async function EditAlumniPage({ params }: { params: Promise<{ id:
         </div>
       </div>
       <AlumniEditor action={updateAlumni.bind(null, record.id)} record={record} />
-      {canDelete ? (
-        <div className="mt-8 flex justify-end border-t border-[var(--line)] pt-6">
-          <DeleteAlumniButton action={deleteAlumni.bind(null, record.id)} />
-        </div>
-      ) : null}
     </div>
   );
 }
