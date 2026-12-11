@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { PublicHeader } from "@/components/public-header";
 import { AlumniStorySubmissionForm } from "@/components/alumni-story-submission-form";
 import { hasDatabaseUrl } from "@/db";
@@ -9,6 +10,7 @@ import { submitAlumniStory } from "./actions";
 export const metadata: Metadata = { title: "Share your LKC story" };
 
 export default async function ShareStoryPage() {
+  await connection();
   const driveConnection = hasDatabaseUrl() ? await getDriveConnection() : null;
   const mediaUploadsReady = Boolean(
     driveConnection &&
