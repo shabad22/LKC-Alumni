@@ -3,22 +3,18 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import {
-  deleteImportedAlumni,
   importAlumniCsv,
   previewAlumniCsv,
-  type DeleteImportedState,
   type ImportPreviewState,
   type ImportResultState,
 } from "@/app/(protected)/admin/import/actions";
 
 const emptyPreview: ImportPreviewState = {};
 const emptyResult: ImportResultState = {};
-const emptyDeleteResult: DeleteImportedState = {};
 
-export function AlumniCsvImporter({ importedCount }: { importedCount: number }) {
+export function AlumniCsvImporter() {
   const [preview, previewAction, isPreviewing] = useActionState(previewAlumniCsv, emptyPreview);
   const [result, importAction, isImporting] = useActionState(importAlumniCsv, emptyResult);
-  const [deleteResult, deleteAction, isDeleting] = useActionState(deleteImportedAlumni, emptyDeleteResult);
   const rows = preview.rows ?? [];
   const importableCount = rows.filter((row) => row.errors.length === 0).length;
 
@@ -133,27 +129,6 @@ export function AlumniCsvImporter({ importedCount }: { importedCount: number }) 
         </section>
       ) : null}
 
-      <section className="rounded-2xl border border-red-200 bg-white p-5 shadow-sm sm:p-7">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-red-700">Bulk cleanup</p>
-        <h2 className="mt-2 font-serif text-2xl">Delete spreadsheet-imported profiles</h2>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--muted)]">
-          This permanently removes profiles tracked as spreadsheet imports and their database media links. It does not remove files from Google Drive. New imports are tracked automatically; older records without an import row number are not included.
-        </p>
-        <p className="mt-3 text-sm font-semibold">{importedCount} profile{importedCount === 1 ? "" : "s"} currently marked as spreadsheet imports</p>
-        {importedCount > 0 ? (
-          <form action={deleteAction} className="mt-5 grid gap-3 sm:grid-cols-[minmax(0,18rem)_auto] sm:items-end">
-            <label className="text-sm font-medium">
-              Type DELETE to confirm
-              <input className="mt-2 w-full rounded-xl border border-red-200 px-4 py-3 outline-none focus:border-red-500" autoComplete="off" name="confirmation" required />
-            </label>
-            <button className="rounded-full bg-red-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60" disabled={isDeleting} type="submit">
-              {isDeleting ? "Deleting…" : `Delete ${importedCount} imported profiles`}
-            </button>
-          </form>
-        ) : null}
-        {deleteResult.error ? <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">{deleteResult.error}</p> : null}
-        {deleteResult.message ? <p className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900" role="status">{deleteResult.message}</p> : null}
-      </section>
     </div>
   );
 }

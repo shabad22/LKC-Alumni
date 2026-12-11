@@ -7,7 +7,7 @@ import { db } from "@/db";
 import { alumni, alumniMedia } from "@/db/schema";
 import { isAlumniPhotoUrl, isAlumniStatus, isConsentStatus, makeAlumniSlug } from "@/lib/alumni-validation";
 import { getDriveFolderId, moveDriveFile, restoreDriveFileParents } from "@/lib/google-drive";
-import { requireAdmin } from "@/lib/require-admin";
+import { requireAdmin, requirePrimaryAdmin } from "@/lib/require-admin";
 
 type MediaInput = { type: "video" | "audio"; url: string };
 export type AlumniSaveState = { error?: string };
@@ -287,7 +287,7 @@ export async function updateAlumni(id: string, _previous: AlumniSaveState, formD
 }
 
 export async function deleteAlumni(id: string, _formData: FormData) {
-  await requireAdmin();
+  await requirePrimaryAdmin();
   void _formData;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const [record] = await db.select({ photoDriveFileId: alumni.photoDriveFileId }).from(alumni).where(eq(alumni.id, id)).limit(1);

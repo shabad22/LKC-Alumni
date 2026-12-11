@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getImportedAlumniCount } from "@/app/(protected)/admin/import/actions";
+import { ImportedAlumniCleanup } from "@/components/imported-alumni-cleanup";
 import { AlumniCsvImporter } from "@/components/alumni-csv-importer";
+import { getImportedAlumniForCleanup } from "@/lib/admin-import-cleanup";
 
 export const metadata: Metadata = { title: "Import alumni spreadsheet" };
 
 export default async function AlumniImportPage() {
-  const importedCount = await getImportedAlumniCount();
+  const importedRecords = await getImportedAlumniForCleanup();
 
   return (
     <div>
@@ -24,7 +25,8 @@ export default async function AlumniImportPage() {
         </div>
         <a className="inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--maroon)] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[var(--maroon-dark)]" download href="/alumni-import-template.csv">Download CSV template</a>
       </section>
-      <AlumniCsvImporter importedCount={importedCount} />
+      <AlumniCsvImporter />
+      {importedRecords ? <ImportedAlumniCleanup records={importedRecords} /> : null}
     </div>
   );
 }
