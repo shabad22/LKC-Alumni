@@ -9,7 +9,7 @@ type UploadFile = { kind: "photo" | "video"; file: File };
 
 const fieldClass = "mt-2 w-full rounded-xl border border-[var(--line)] bg-white px-4 py-3 text-sm outline-none transition placeholder:text-[var(--muted)]/70 focus:border-[var(--blue)] focus:ring-2 focus:ring-[var(--blue)]/10";
 
-export function AlumniStorySubmissionForm({ action }: { action: FormAction }) {
+export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { action: FormAction; mediaUploadsReady: boolean }) {
   const [state, formAction, isPending] = useActionState(action, {});
   const photoInput = useRef<HTMLInputElement>(null);
   const videoInput = useRef<HTMLInputElement>(null);
@@ -177,16 +177,22 @@ export function AlumniStorySubmissionForm({ action }: { action: FormAction }) {
           <textarea className={fieldClass + " min-h-48 resize-y leading-7"} maxLength={10000} name="journey" placeholder="What do you remember most about LKC? What has your journey been since graduation?" required />
           <span className="mt-2 block text-xs font-normal leading-5 text-[var(--muted)]">Up to 10,000 characters. You can include your studies, mentors, memories, career, and what LKC means to you.</span>
         </label>
-        <label className="block text-sm font-semibold sm:col-span-2">
-          Profile photo (optional)
-          <input accept="image/jpeg,image/png,image/webp" className={fieldClass} name="photoFile" ref={photoInput} type="file" />
-          <span className="mt-2 block text-xs font-normal leading-5 text-[var(--muted)]">JPG, PNG, or WebP · maximum 15 MB</span>
-        </label>
-        <label className="block text-sm font-semibold sm:col-span-2">
-          Video message (optional)
-          <input accept="video/mp4,video/quicktime,video/webm" className={fieldClass} name="videoFile" ref={videoInput} type="file" />
-          <span className="mt-2 block text-xs font-normal leading-5 text-[var(--muted)]">MP4, MOV, or WebM · maximum 200 MB</span>
-        </label>
+        {mediaUploadsReady ? (
+          <>
+            <label className="block text-sm font-semibold sm:col-span-2">
+              Profile photo (optional)
+              <input accept="image/jpeg,image/png,image/webp" className={fieldClass} name="photoFile" ref={photoInput} type="file" />
+              <span className="mt-2 block text-xs font-normal leading-5 text-[var(--muted)]">JPG, PNG, or WebP · maximum 15 MB</span>
+            </label>
+            <label className="block text-sm font-semibold sm:col-span-2">
+              Video message (optional)
+              <input accept="video/mp4,video/quicktime,video/webm" className={fieldClass} name="videoFile" ref={videoInput} type="file" />
+              <span className="mt-2 block text-xs font-normal leading-5 text-[var(--muted)]">MP4, MOV, or WebM · maximum 200 MB</span>
+            </label>
+          </>
+        ) : (
+          <p className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950 sm:col-span-2">Photo and video uploads will appear here after LKC completes the secure Drive connection. You can submit your written story now.</p>
+        )}
       </div>
 
       <label className="mt-6 flex items-start gap-3 rounded-2xl bg-[var(--blue-wash)] p-4 text-sm leading-6 text-[var(--blue-deep)]">
@@ -205,7 +211,7 @@ export function AlumniStorySubmissionForm({ action }: { action: FormAction }) {
       <button className="mt-7 inline-flex w-full items-center justify-center rounded-full bg-[var(--blue)] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[var(--blue-deep)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto" disabled={isPending} type="submit">
         {isPending ? "Saving your story…" : "Submit story for review"}
       </button>
-      <p className="mt-4 text-xs leading-5 text-[var(--muted)]">Submissions begin as private drafts. Your photo and video, if provided, upload directly to the restricted LKC Alumni Pending folder.</p>
+      <p className="mt-4 text-xs leading-5 text-[var(--muted)]">Submissions begin as private drafts. {mediaUploadsReady ? "Any selected photo or video uploads directly to the restricted LKC Alumni Pending folder." : "Written stories can be submitted while media uploads are being configured."}</p>
     </form>
   );
 }

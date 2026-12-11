@@ -2,11 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicHeader } from "@/components/public-header";
 import { AlumniStorySubmissionForm } from "@/components/alumni-story-submission-form";
+import { hasDatabaseUrl } from "@/db";
+import { getDriveConnection } from "@/lib/google-drive";
 import { submitAlumniStory } from "./actions";
 
 export const metadata: Metadata = { title: "Share your LKC story" };
 
-export default function ShareStoryPage() {
+export default async function ShareStoryPage() {
+  const driveConnection = hasDatabaseUrl() ? await getDriveConnection() : null;
+  const mediaUploadsReady = Boolean(
+    driveConnection &&
+      process.env.GOOGLE_DRIVE_CLIENT_ID &&
+      process.env.GOOGLE_DRIVE_CLIENT_SECRET &&
+      process.env.GOOGLE_DRIVE_TOKEN_ENCRYPTION_KEY &&
+      process.env.GOOGLE_DRIVE_PENDING_FOLDER_ID &&
+      process.env.GOOGLE_DRIVE_PUBLIC_PHOTO_FOLDER_ID &&
+      process.env.GOOGLE_DRIVE_PUBLIC_VIDEO_FOLDER_ID,
+  );
+
   return (
     <main className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
       <PublicHeader />
@@ -37,7 +50,7 @@ export default function ShareStoryPage() {
             ))}
           </ol>
         </aside>
-        <AlumniStorySubmissionForm action={submitAlumniStory} />
+        <AlumniStorySubmissionForm action={submitAlumniStory} mediaUploadsReady={mediaUploadsReady} />
       </section>
     </main>
   );
