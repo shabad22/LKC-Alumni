@@ -8,6 +8,11 @@ import { googleDriveIntegration } from "@/db/schema";
 const DRIVE_API = "https://www.googleapis.com/drive/v3";
 const DRIVE_UPLOAD_API = "https://www.googleapis.com/upload/drive/v3";
 const DRIVE_INTEGRATION_ID = "lkc-alumni-drive";
+const DEFAULT_DRIVE_FOLDERS = {
+  GOOGLE_DRIVE_PENDING_FOLDER_ID: "1tfOaxHClX9w2hta4ZbukTHm2_xd3Qds4",
+  GOOGLE_DRIVE_PUBLIC_PHOTO_FOLDER_ID: "1AKGcOFC6jo3HF1veh6_nBCUi9jGLvzPE",
+  GOOGLE_DRIVE_PUBLIC_VIDEO_FOLDER_ID: "1AKGcOFC6jo3HF1veh6_nBCUi9jGLvzPE",
+} as const;
 
 function encryptionKey() {
   const source = process.env.GOOGLE_DRIVE_TOKEN_ENCRYPTION_KEY;
@@ -43,8 +48,7 @@ export function getDriveOAuthConfig() {
 }
 
 export function getDriveFolderId(envName: "GOOGLE_DRIVE_PENDING_FOLDER_ID" | "GOOGLE_DRIVE_PUBLIC_PHOTO_FOLDER_ID" | "GOOGLE_DRIVE_PUBLIC_VIDEO_FOLDER_ID") {
-  const value = process.env[envName]?.trim();
-  if (!value) throw new Error(`Configure ${envName} with the folder ID from the official LKC Drive account.`);
+  const value = process.env[envName]?.trim() || DEFAULT_DRIVE_FOLDERS[envName];
   return value.match(/^[a-zA-Z0-9_-]{10,}$/) ? value : (value.match(/\/folders\/([a-zA-Z0-9_-]+)/)?.[1] ?? (() => { throw new Error(`${envName} must be a Google Drive folder ID or folder URL.`); })());
 }
 

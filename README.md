@@ -82,6 +82,8 @@ The Lyallpur Khalsa College alumni website, built with Next.js App Router, Bette
 - Every submission is saved as a private `draft` with consent `pending`; no public submission can choose its publication or consent status.
 - Admins review submissions under **Admin → Alumni records → Drafts**. To publish, edit the record, confirm consent as **Granted**, select **Published**, and save. Uploaded Drive media moves to the configured public photos/videos folder on publish and back to Pending when archived or unpublished.
 - The protected owner connects Google Drive under **Admin → Media storage**. Configure the OAuth client, encryption key, and the three folder IDs in the server environment first. See [Documentation/PHASE-12-DRIVE-MEDIA-WORKFLOW.md](Documentation/PHASE-12-DRIVE-MEDIA-WORKFLOW.md).
+- Official Drive folder IDs are available as server-side defaults; only the Google OAuth client ID, client secret, and the same token-encryption key used for the existing Neon connection must be added to Vercel. See [Documentation/PHASE-13-PRODUCTION-MEDIA-AND-ADMIN-UX.md](Documentation/PHASE-13-PRODUCTION-MEDIA-AND-ADMIN-UX.md).
+- The protected owner can reset passwords for secondary admins from **Admin → Admin accounts**. Resets sign out the target admin's active sessions.
 
 ## Phase-by-phase documentation
 
@@ -100,6 +102,8 @@ See [Documentation/PHASE-09-ADMIN-ACCOUNT-REMOVAL.md](Documentation/PHASE-09-ADM
 See [Documentation/PHASE-10-PUBLIC-STORY-SUBMISSIONS.md](Documentation/PHASE-10-PUBLIC-STORY-SUBMISSIONS.md) for the alumni submission and moderation workflow.
 
 See [Documentation/PHASE-11-OFFICIAL-OWNER-ADMIN.md](Documentation/PHASE-11-OFFICIAL-OWNER-ADMIN.md) for the permanent `edata@lkc.ac.in` owner account, admin email updates, and verification steps.
+
+See [Documentation/PHASE-13-PRODUCTION-MEDIA-AND-ADMIN-UX.md](Documentation/PHASE-13-PRODUCTION-MEDIA-AND-ADMIN-UX.md) for production Drive environment setup, secondary admin password resets, responsive admin navigation, and owner verification steps.
 
 ## Curated alumni profiles
 

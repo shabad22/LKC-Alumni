@@ -1,0 +1,23 @@
+# Phase 13 — Production media and admin improvements / ਫੇਜ਼ 13 — Production media ਅਤੇ admin ਸੁਧਾਰ
+
+## Implemented / ਲਾਗੂ ਕੀਤੇ ਕੰਮ
+
+- 🟩 **English:** Added the official `edata@lkc.ac.in` Pending folder ID and public `LKC Alumni Media` folder ID as server-side defaults. Both approved photos and videos go into the public Media folder; environment variables can override these IDs later.
+  **ਪੰਜਾਬੀ:** Official `edata@lkc.ac.in` Pending folder ID ਅਤੇ public `LKC Alumni Media` folder ID server-side defaults ਵਜੋਂ ਜੋੜੇ। Approve ਹੋਈਆਂ photos ਅਤੇ videos public Media folder ਵਿੱਚ ਜਾਂਦੀਆਂ ਹਨ; ਬਾਅਦ ਵਿੱਚ environment variables ਨਾਲ IDs ਬਦਲੇ ਜਾ ਸਕਦੇ ਹਨ।
+- 🟩 **English:** Added an owner-only password reset form for secondary administrators. Passwords must be at least 12 characters, the protected owner password cannot be changed here, and the target admin's active sessions are revoked after a successful reset.
+  **ਪੰਜਾਬੀ:** Secondary admins ਲਈ owner-only password reset form ਜੋੜਿਆ। Password ਘੱਟੋ-ਘੱਟ 12 characters ਦਾ ਹੋਵੇਗਾ, protected owner ਦਾ password ਇੱਥੋਂ ਨਹੀਂ ਬਦਲ ਸਕਦਾ ਅਤੇ ਸਫਲ reset ਤੋਂ ਬਾਅਦ target admin ਦੇ active sessions revoke ਹੋ ਜਾਂਦੇ ਹਨ।
+- 🟩 **English:** Reworked the admin header and navigation for narrow screens, and made password reset controls wrap into a mobile-friendly layout.
+  **ਪੰਜਾਬੀ:** Admin header ਅਤੇ navigation ਨੂੰ ਛੋਟੀਆਂ screens ਲਈ ਮੁੜ ਬਣਾਇਆ ਅਤੇ password reset controls ਨੂੰ mobile-friendly layout ਵਿੱਚ wrap ਕੀਤਾ।
+- 🟩 **English:** `git diff --check` passed. Production media upload, browser-size review, and build verification remain to be completed after deployment/configuration.
+  **ਪੰਜਾਬੀ:** `git diff --check` ਸਫਲ ਰਿਹਾ। Production media upload, ਵੱਖ-ਵੱਖ screen sizes ਉੱਤੇ browser review ਅਤੇ build verification deployment/configuration ਤੋਂ ਬਾਅਦ ਕਰਨੇ ਹਨ।
+
+## Owner verification / Owner ਵੱਲੋਂ ਜਾਂਚ
+
+1. 🟧 **English:** In Vercel → Project → Settings → Environment Variables, add the existing local values for `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET`, and `GOOGLE_DRIVE_TOKEN_ENCRYPTION_KEY` to Production. The encryption key must be exactly the same value used when the Drive refresh token was saved in Neon. Do not regenerate it or commit it.
+   **ਪੰਜਾਬੀ:** Vercel → Project → Settings → Environment Variables ਵਿੱਚ `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET` ਅਤੇ `GOOGLE_DRIVE_TOKEN_ENCRYPTION_KEY` ਦੀਆਂ existing local values Production ਲਈ ਜੋੜੋ। Encryption key Neon ਵਿੱਚ Drive refresh token save ਹੋਣ ਵੇਲੇ ਵਰਤੀ ਗਈ key ਦੇ ਬਿਲਕੁਲ ਬਰਾਬਰ ਹੋਵੇ। ਇਸਨੂੰ ਮੁੜ generate ਜਾਂ commit ਨਾ ਕਰੋ।
+2. 🟧 **English:** Folder IDs now default to the official folders supplied by the owner. If these folders are replaced, update `GOOGLE_DRIVE_PENDING_FOLDER_ID`, `GOOGLE_DRIVE_PUBLIC_PHOTO_FOLDER_ID`, and `GOOGLE_DRIVE_PUBLIC_VIDEO_FOLDER_ID` in Vercel. The current photo/video destination is the same public Media folder.
+   **ਪੰਜਾਬੀ:** Folder IDs ਹੁਣ owner ਵੱਲੋਂ ਦਿੱਤੇ official folders ਉੱਤੇ default ਹਨ। ਜੇ folders ਬਦਲੇ ਜਾਣ ਤਾਂ Vercel ਵਿੱਚ `GOOGLE_DRIVE_PENDING_FOLDER_ID`, `GOOGLE_DRIVE_PUBLIC_PHOTO_FOLDER_ID` ਅਤੇ `GOOGLE_DRIVE_PUBLIC_VIDEO_FOLDER_ID` update ਕਰੋ। ਇਸ ਵੇਲੇ photo ਅਤੇ video ਦੋਵਾਂ ਦੀ public destination ਇੱਕੋ Media folder ਹੈ।
+3. 🟧 **English:** Redeploy the Vercel project after saving environment variables. Open `/admin/storage` and confirm OAuth/encryption and folder configuration show **ready**. Open `/share-story` in a signed-out browser and confirm both media upload inputs appear. Submit a small test photo/video and verify they land in Pending; publish with consent as a secondary admin and confirm they move to Media and play publicly.
+   **ਪੰਜਾਬੀ:** Environment variables save ਕਰਨ ਤੋਂ ਬਾਅਦ Vercel project redeploy ਕਰੋ। `/admin/storage` ਖੋਲ੍ਹ ਕੇ OAuth/encryption ਅਤੇ folder configuration **ready** ਹੋਣ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ। Signed-out browser ਵਿੱਚ `/share-story` ਖੋਲ੍ਹ ਕੇ photo/video upload inputs ਵੇਖੋ। ਇੱਕ ਛੋਟੀ test photo/video submit ਕਰੋ ਅਤੇ Pending ਵਿੱਚ ਆਉਣ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ; secondary admin ਵਜੋਂ consent ਦੇ ਕੇ publish ਕਰੋ ਅਤੇ Media ਵਿੱਚ ਜਾਣ ਅਤੇ public ਤੌਰ ਉੱਤੇ ਚੱਲਣ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ।
+4. 🟧 **English:** On a phone-sized viewport, review the admin overview, alumni list, CSV import, admin accounts, and Media storage pages. Under Admin accounts, set a new 12+ character password for a secondary admin and confirm that admin is signed out and can sign in with the new password. Confirm the owner row has no reset control.
+   **ਪੰਜਾਬੀ:** Phone-size viewport ਉੱਤੇ admin overview, alumni list, CSV import, admin accounts ਅਤੇ Media storage pages ਵੇਖੋ। Admin accounts ਵਿੱਚ secondary admin ਲਈ ਨਵਾਂ 12+ characters password ਲਗਾਓ ਅਤੇ ਪੁਸ਼ਟੀ ਕਰੋ ਕਿ ਉਹ admin sign out ਹੋ ਗਿਆ ਅਤੇ ਨਵੇਂ password ਨਾਲ sign in ਕਰ ਸਕਦਾ ਹੈ। Owner row ਉੱਤੇ reset control ਨਹੀਂ ਹੋਣਾ ਚਾਹੀਦਾ।

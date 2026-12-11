@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PublicHeader } from "@/components/public-header";
 import { AlumniStorySubmissionForm } from "@/components/alumni-story-submission-form";
 import { hasDatabaseUrl } from "@/db";
-import { getDriveConnection } from "@/lib/google-drive";
+import { getDriveConnection, getDriveFolderId } from "@/lib/google-drive";
 import { submitAlumniStory } from "./actions";
 
 export const metadata: Metadata = { title: "Share your LKC story" };
@@ -15,9 +15,9 @@ export default async function ShareStoryPage() {
       process.env.GOOGLE_DRIVE_CLIENT_ID &&
       process.env.GOOGLE_DRIVE_CLIENT_SECRET &&
       process.env.GOOGLE_DRIVE_TOKEN_ENCRYPTION_KEY &&
-      process.env.GOOGLE_DRIVE_PENDING_FOLDER_ID &&
-      process.env.GOOGLE_DRIVE_PUBLIC_PHOTO_FOLDER_ID &&
-      process.env.GOOGLE_DRIVE_PUBLIC_VIDEO_FOLDER_ID,
+      getDriveFolderId("GOOGLE_DRIVE_PENDING_FOLDER_ID") &&
+      getDriveFolderId("GOOGLE_DRIVE_PUBLIC_PHOTO_FOLDER_ID") &&
+      getDriveFolderId("GOOGLE_DRIVE_PUBLIC_VIDEO_FOLDER_ID"),
   );
 
   return (

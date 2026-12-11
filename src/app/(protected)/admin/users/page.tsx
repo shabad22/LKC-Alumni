@@ -3,11 +3,12 @@ import { desc, eq } from "drizzle-orm";
 import { AdminAccountForm } from "@/components/admin-account-form";
 import { AdminAccountDeleteButton } from "@/components/admin-account-delete-button";
 import { AdminEmailForm } from "@/components/admin-email-form";
+import { AdminPasswordResetForm } from "@/components/admin-password-reset-form";
 import { db } from "@/db";
 import { user } from "@/db/schema/auth";
 import { getAllowedAdminEmails, isPrimaryAdminEmail } from "@/lib/admin-access";
 import { requireAdmin } from "@/lib/require-admin";
-import { createAdminAccount, deleteAdminAccount, updateAdminEmail } from "./actions";
+import { createAdminAccount, deleteAdminAccount, resetAdminPassword, updateAdminEmail } from "./actions";
 
 export const metadata: Metadata = { title: "Administrator accounts" };
 
@@ -46,6 +47,9 @@ export default async function AdminUsersPage() {
                     <div className="mt-2">
                       <AdminEmailForm action={updateAdminEmail} currentEmail={admin.email} isPrimary={admin.isPrimaryAdmin || (!hasPinnedPrimary && isPrimaryAdminEmail(admin.email))} primaryEmail={primaryEmail} userId={admin.id} />
                     </div>
+                  ) : null}
+                  {canManageAdmins && !admin.isPrimaryAdmin && !isPrimaryAdminEmail(admin.email) ? (
+                    <AdminPasswordResetForm action={resetAdminPassword} userId={admin.id} />
                   ) : null}
                 </div>
                 <div className="flex flex-wrap items-center gap-3">

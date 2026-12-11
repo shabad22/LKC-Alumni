@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getDriveConnection } from "@/lib/google-drive";
+import { getDriveConnection, getDriveFolderId } from "@/lib/google-drive";
 import { requireAdmin } from "@/lib/require-admin";
 
 export const metadata: Metadata = { title: "Media storage" };
@@ -19,9 +19,9 @@ export default async function AdminStoragePage({ searchParams }: { searchParams:
   await requireAdmin();
   const [{ drive }, connection] = await Promise.all([searchParams, getDriveConnection()]);
   const foldersConfigured = Boolean(
-    process.env.GOOGLE_DRIVE_PENDING_FOLDER_ID &&
-      process.env.GOOGLE_DRIVE_PUBLIC_PHOTO_FOLDER_ID &&
-      process.env.GOOGLE_DRIVE_PUBLIC_VIDEO_FOLDER_ID,
+    getDriveFolderId("GOOGLE_DRIVE_PENDING_FOLDER_ID") &&
+      getDriveFolderId("GOOGLE_DRIVE_PUBLIC_PHOTO_FOLDER_ID") &&
+      getDriveFolderId("GOOGLE_DRIVE_PUBLIC_VIDEO_FOLDER_ID"),
   );
   const oauthConfigured = Boolean(process.env.GOOGLE_DRIVE_CLIENT_ID && process.env.GOOGLE_DRIVE_CLIENT_SECRET && process.env.GOOGLE_DRIVE_TOKEN_ENCRYPTION_KEY);
 
@@ -29,7 +29,7 @@ export default async function AdminStoragePage({ searchParams }: { searchParams:
     <div className="mx-auto max-w-4xl">
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--maroon)]">Application integrations</p>
       <h1 className="mt-3 font-serif text-4xl sm:text-5xl">Media storage</h1>
-      <p className="mt-4 max-w-2xl text-sm leading-7 text-[var(--muted)]">Public story submissions will upload into the restricted LKC Alumni Pending folder. After an administrator confirms consent and publishes a story, its photo and video move into the public media folders.</p>
+      <p className="mt-4 max-w-2xl text-sm leading-7 text-[var(--muted)]">Public story submissions will upload into the restricted LKC Alumni Pending folder. After an administrator confirms consent and publishes a story, its photo and video move into the public LKC Alumni Media folder.</p>
 
       {drive ? <p className="mt-7 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900" role="status">{statusMessages[drive] ?? "Drive connection status updated."}</p> : null}
 

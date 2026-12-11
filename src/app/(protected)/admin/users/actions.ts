@@ -140,3 +140,58 @@ export async function updateAdminEmail(
   revalidatePath("/admin/users");
   return { message: `Administrator email updated to ${email}. The account keeps its existing password.` };
 }
+
+export async function resetAdminPassword(
+  _previousState: AdminAccountState,
+  formData: FormData,
+): Promise<AdminAccountState> {
+  await requirePrimaryAdmin();
+
+  const userId = readText(formData, "userId");
+  const password = readText(formData, "password");
+  const passwordConfirmation = readText(formData, "passwordConfirmation");
+
+  if (!userId || userId.length > 200) return { error: "Select a valid administrator account." };
+  if (password.length < 12 || password.length > 128) {
+    return { error: "Use a password between 12 and 128 characters." };
+  }
+  if (password !== passwordConfirmation) return { error: "The passwords do not match." };
+
+  const [target] = await db
+    .select({ id: user.id, email: user.email, role: user.role, isPrimaryAdmin: user.isPrimaryAdmin })
+    .from(user)
+    .where(eq(user.id, userId))
+    .limit(1);
+
+  if (!target || !target.role.split(",").includes("admin")) {
+    return { error: "That administrator account was not found." };
+  }
+  if (target.isPrimaryAdmin || isPrimaryAdminEmail(target.email)) {
+    return { error: "The protected owner password cannot be changed from this page." };
+  }
+
+  const requestHeaders = await headers();
+  try {
+    await auth.api.setUserPassword({
+      headers: requestHeaders,
+      body: { userId: target.id, newPassword: password },
+    });
+  } catch (error) {
+    console.error("Admin password reset failed:", error instanceof Error ? error.message : error);
+    return { error: "Could not update this administrator's password. Refresh the page and try again." };
+  }
+
+  try {
+    await auth.api.revokeUserSessions({
+      headers: requestHeaders,
+      body: { userId: target.id },
+    });
+  } catch (error) {
+    console.error("Admin session revocation failed after password reset:", error instanceof Error ? error.message : error);
+    revalidatePath("/admin/users");
+    return { message: `Password updated for ${target.email}, but existing sessions could not be revoked. Ask this administrator to sign out.` };
+  }
+
+  revalidatePath("/admin/users");
+  return { message: `Password updated for ${target.email}; existing sessions were signed out. Share the new password securely.` };
+}
