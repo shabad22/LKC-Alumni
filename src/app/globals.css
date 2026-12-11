@@ -31,3 +31,28 @@ body {
 }
 ::selection { background: #fbd3af; color: #073d5c; }
 :focus-visible { outline: 3px solid var(--saffron); outline-offset: 3px; }
+
+.admin-navigation-link {
+  flex: 0 0 auto;
+  border-radius: 0.85rem;
+  padding: 0.75rem 0.9rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+.admin-navigation-link:hover { background: var(--paper); color: var(--maroon); }
+.admin-navigation-link-active {
+  background: var(--blue-wash);
+  color: var(--blue-deep);
+  box-shadow: inset 3px 0 0 var(--maroon);
+}
+.admin-navigation::-webkit-scrollbar { display: none; }
+.admin-navigation { scrollbar-width: none; }
+@media (max-width: 639px) {
+  .admin-navigation-link { padding: 0.7rem 0.8rem; white-space: nowrap; }
+}
+@media (min-width: 1024px) {
+  .admin-navigation-link-active { box-shadow: inset 3px 0 0 var(--maroon); }
+}

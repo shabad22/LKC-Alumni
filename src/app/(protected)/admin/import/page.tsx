@@ -1,27 +1,30 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getImportedAlumniCount } from "@/app/(protected)/admin/import/actions";
 import { AlumniCsvImporter } from "@/components/alumni-csv-importer";
 
-export const metadata: Metadata = { title: "Import alumni CSV" };
+export const metadata: Metadata = { title: "Import alumni spreadsheet" };
 
-export default function AlumniImportPage() {
+export default async function AlumniImportPage() {
+  const importedCount = await getImportedAlumniCount();
+
   return (
     <div>
       <div className="mb-8">
         <Link href="/admin/alumni" className="text-sm font-medium text-[var(--muted)] hover:text-[var(--maroon)]">← Alumni records</Link>
         <p className="mt-7 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--maroon)]">Spreadsheet import</p>
         <h1 className="mt-3 font-serif text-4xl sm:text-5xl">Import alumni records</h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--muted)]">Review the mapped rows and resolve duplicates before anything is saved. Imported profiles remain drafts until you check consent and details.</p>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--muted)]">Import a CSV or Excel workbook, review the mapped rows, then resolve duplicates before saving. Imported profiles remain drafts until an administrator reviews consent and details.</p>
       </div>
       <section className="mb-8 flex flex-col gap-5 rounded-2xl border border-[var(--line)] bg-white p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--maroon)]">Start with the template</p>
           <h2 className="mt-2 font-serif text-2xl">Download the sample CSV</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">Open it in Excel or Google Sheets, replace the sample row with alumni details, then save or download it as a CSV file. Delete the sample row before importing.</p>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">Open the template in Excel or Google Sheets, replace the sample row, and save as CSV or Excel Workbook (.xlsx). Keep the header names and delete the sample row before importing.</p>
         </div>
         <a className="inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--maroon)] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[var(--maroon-dark)]" download href="/alumni-import-template.csv">Download CSV template</a>
       </section>
-      <AlumniCsvImporter />
+      <AlumniCsvImporter importedCount={importedCount} />
     </div>
   );
 }

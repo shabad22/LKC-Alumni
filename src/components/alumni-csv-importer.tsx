@@ -3,34 +3,38 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import {
+  deleteImportedAlumni,
   importAlumniCsv,
   previewAlumniCsv,
+  type DeleteImportedState,
   type ImportPreviewState,
   type ImportResultState,
 } from "@/app/(protected)/admin/import/actions";
 
 const emptyPreview: ImportPreviewState = {};
 const emptyResult: ImportResultState = {};
+const emptyDeleteResult: DeleteImportedState = {};
 
-export function AlumniCsvImporter() {
+export function AlumniCsvImporter({ importedCount }: { importedCount: number }) {
   const [preview, previewAction, isPreviewing] = useActionState(previewAlumniCsv, emptyPreview);
   const [result, importAction, isImporting] = useActionState(importAlumniCsv, emptyResult);
+  const [deleteResult, deleteAction, isDeleting] = useActionState(deleteImportedAlumni, emptyDeleteResult);
   const rows = preview.rows ?? [];
   const importableCount = rows.filter((row) => row.errors.length === 0).length;
 
   return (
     <div className="space-y-8">
       <section className="rounded-2xl border border-[var(--line)] bg-white p-6 sm:p-8">
-        <h2 className="font-serif text-2xl">Choose the spreadsheet CSV</h2>
+        <h2 className="font-serif text-2xl">Choose a spreadsheet</h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--muted)]">
-          Use the columns `S No.`, `Name`, `Batch Year`, `Department`, `Location`, `Designation`, `Video Link`, `Photo Link`, `Journey`, `Source`, and `Source URL`. Missing batch, department, or location stays blank; all imported profiles remain drafts until reviewed.
+          Use the columns `S No.`, `Name`, `Batch Year`, `Department`, `Location`, `Designation`, `Video Link`, `Photo Link`, `Journey`, `Source`, and `Source URL`. The importer accepts CSV and .xlsx files. Missing profile fields stay blank; imported profiles remain drafts until reviewed.
         </p>
-        <p className="mt-2 max-w-3xl text-xs leading-5 text-[var(--muted)]">Name is required. Keep the header names unchanged, use Google Drive links for photo and video files, remove the sample row, and preview the CSV before importing.</p>
+        <p className="mt-2 max-w-3xl text-xs leading-5 text-[var(--muted)]">Name is required, and the first worksheet must contain the alumni table. Put Google Drive share links in the Photo Link and Video Link columns; the importer does not change Drive sharing permissions. Spreadsheet imports do not upload embedded media. Use the public story form for file uploads, which enter the Pending review flow.</p>
         <form action={previewAction} className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end">
           <label className="block flex-1 text-sm font-medium">
-            CSV file (up to 400 KB)
+            CSV or Excel file (CSV up to 400 KB; .xlsx up to 4 MB)
             <input
-              accept=".csv,text/csv"
+              accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
               className="mt-2 block w-full rounded-xl border border-[var(--line)] bg-[var(--paper)] px-4 py-3 text-sm file:mr-4 file:rounded-full file:border-0 file:bg-[var(--maroon)] file:px-4 file:py-2 file:text-xs file:font-semibold file:text-white"
               name="file"
               required
@@ -42,7 +46,7 @@ export function AlumniCsvImporter() {
             disabled={isPreviewing}
             type="submit"
           >
-            {isPreviewing ? "Reading CSV…" : "Preview import"}
+            {isPreviewing ? "Reading spreadsheet…" : "Preview import"}
           </button>
         </form>
         {preview.error ? <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">{preview.error}</p> : null}
@@ -128,6 +132,28 @@ export function AlumniCsvImporter() {
           {result.message ? <p className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-900" role="status">{result.message} <Link className="font-semibold underline" href="/admin/alumni?status=draft">Review drafts</Link></p> : null}
         </section>
       ) : null}
+
+      <section className="rounded-2xl border border-red-200 bg-white p-5 shadow-sm sm:p-7">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-red-700">Bulk cleanup</p>
+        <h2 className="mt-2 font-serif text-2xl">Delete spreadsheet-imported profiles</h2>
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--muted)]">
+          This permanently removes profiles tracked as spreadsheet imports and their database media links. It does not remove files from Google Drive. New imports are tracked automatically; older records without an import row number are not included.
+        </p>
+        <p className="mt-3 text-sm font-semibold">{importedCount} profile{importedCount === 1 ? "" : "s"} currently marked as spreadsheet imports</p>
+        {importedCount > 0 ? (
+          <form action={deleteAction} className="mt-5 grid gap-3 sm:grid-cols-[minmax(0,18rem)_auto] sm:items-end">
+            <label className="text-sm font-medium">
+              Type DELETE to confirm
+              <input className="mt-2 w-full rounded-xl border border-red-200 px-4 py-3 outline-none focus:border-red-500" autoComplete="off" name="confirmation" required />
+            </label>
+            <button className="rounded-full bg-red-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60" disabled={isDeleting} type="submit">
+              {isDeleting ? "Deleting…" : `Delete ${importedCount} imported profiles`}
+            </button>
+          </form>
+        ) : null}
+        {deleteResult.error ? <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">{deleteResult.error}</p> : null}
+        {deleteResult.message ? <p className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900" role="status">{deleteResult.message}</p> : null}
+      </section>
     </div>
   );
 }

@@ -1,8 +1,9 @@
 "use server";
 
 import { parse } from "csv-parse/sync";
-import { and, eq } from "drizzle-orm";
+import { and, count, eq, isNotNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import readXlsxFile from "read-excel-file/node";
 import { db } from "@/db";
 import { alumni, alumniMedia } from "@/db/schema";
 import { getAlumniIdentityIndex } from "@/lib/alumni-data";
@@ -15,6 +16,7 @@ import {
 import { requireAdmin } from "@/lib/require-admin";
 
 const MAX_CSV_BYTES = 400_000;
+const MAX_SPREADSHEET_BYTES = 4_000_000;
 const MAX_CSV_ROWS = 1000;
 const expectedHeaders = ["S No.", "Name", "Batch Year", "Department", "Location", "Designation", "Video Link", "Photo Link"];
 const optionalHeaders = ["S No.", "Batch Year", "Department", "Location", "Designation", "Video Link", "Photo Link", "Journey", "Source", "Source URL"];
@@ -54,6 +56,8 @@ export type ImportResultState = {
   skipped?: number;
   invalid?: number;
 };
+
+export type DeleteImportedState = { error?: string; message?: string };
 
 type RawCsvRecord = Record<string, string | undefined>;
 
@@ -132,7 +136,7 @@ function parseCsv(csvText: string) {
 
     return {
       rowNumber: index + 2,
-      sourceRowNumber: Number.isInteger(sourceSerial) && sourceSerial > 0 ? sourceSerial : null,
+      sourceRowNumber: Number.isInteger(sourceSerial) && sourceSerial > 0 ? sourceSerial : index + 2,
       name,
       batchLabel,
       department,
@@ -150,6 +154,47 @@ function parseCsv(csvText: string) {
   });
 
   return { rows, missingHeaders: optionalHeaders.filter((header) => missingHeaders.includes(header)) };
+}
+
+function quoteCsvCell(value: string) {
+  return `"${value.replaceAll('"', '""')}"`;
+}
+
+async function readSpreadsheet(file: File) {
+  if (file.size > MAX_SPREADSHEET_BYTES) {
+    throw new Error("Spreadsheet files must be 4 MB or smaller.");
+  }
+
+  if (file.name.toLowerCase().endsWith(".csv")) {
+    if (file.size > MAX_CSV_BYTES) throw new Error("CSV files must be 400 KB or smaller.");
+    return file.text();
+  }
+
+  if (!/\.xlsx$/i.test(file.name)) {
+    throw new Error("Choose a .csv or Excel .xlsx file.");
+  }
+
+  let sheets;
+  try {
+    sheets = await readXlsxFile(Buffer.from(await file.arrayBuffer()), { dateFormat: "yyyy-mm-dd", trim: true });
+  } catch {
+    throw new Error("This Excel workbook could not be read. Save it as .xlsx and try again.");
+  }
+
+  const firstSheet = sheets[0]?.data;
+  if (!firstSheet?.length) throw new Error("The Excel workbook’s first sheet is empty.");
+  if (firstSheet.length - 1 > MAX_CSV_ROWS) throw new Error(`Import up to ${MAX_CSV_ROWS} rows at a time.`);
+
+  const csvText = firstSheet.map((row) => row.map((cell) => {
+    if (cell === null) return "";
+    const value = cell instanceof Date ? cell.toISOString().slice(0, 10) : String(cell);
+    return quoteCsvCell(value);
+  }).join(",")).join("\n");
+
+  if (Buffer.byteLength(csvText, "utf8") > MAX_CSV_BYTES) {
+    throw new Error("The spreadsheet contains more than 400 KB of import data. Split it into smaller files.");
+  }
+  return csvText;
 }
 
 async function attachExistingDuplicates(rows: CsvRow[]) {
@@ -172,12 +217,10 @@ export async function previewAlumniCsv(
 ): Promise<ImportPreviewState> {
   await requireAdmin();
   const file = formData.get("file");
-  if (!(file instanceof File)) return { error: "Choose a CSV file first." };
-  if (!file.name.toLowerCase().endsWith(".csv")) return { error: "Choose a file with the .csv extension." };
-  if (file.size > MAX_CSV_BYTES) return { error: "CSV files must be 400 KB or smaller." };
+  if (!(file instanceof File)) return { error: "Choose a CSV or Excel file first." };
 
   try {
-    const csvText = await file.text();
+    const csvText = await readSpreadsheet(file);
     const parsed = parseCsv(csvText);
     const rows = await attachExistingDuplicates(parsed.rows);
     return {
@@ -244,7 +287,7 @@ export async function importAlumniCsv(
           ...(row.journey ? { journey: row.journey } : {}),
           ...(row.sourceLabel ? { sourceLabel: row.sourceLabel } : {}),
           ...(row.sourceUrl ? { sourceUrl: row.sourceUrl } : {}),
-          ...(row.sourceRowNumber ? { sourceRowNumber: row.sourceRowNumber } : {}),
+          sourceRowNumber: row.sourceRowNumber,
           updatedAt: new Date(),
         };
         await tx.update(alumni).set(updates).where(eq(alumni.id, duplicate.id));
@@ -315,4 +358,33 @@ export async function importAlumniCsv(
     invalid,
     message: `Import complete: ${imported} created, ${updated} updated, ${skipped} skipped, ${invalid} invalid. New records remain drafts.`,
   };
+}
+
+export async function deleteImportedAlumni(
+  _previous: DeleteImportedState,
+  formData: FormData,
+): Promise<DeleteImportedState> {
+  await requireAdmin();
+  if (formData.get("confirmation") !== "DELETE") {
+    return { error: "Type DELETE to confirm removal of the imported alumni records." };
+  }
+
+  const deleted = await db.delete(alumni).where(isNotNull(alumni.sourceRowNumber)).returning({ id: alumni.id });
+  revalidatePath("/admin");
+  revalidatePath("/admin/alumni");
+  revalidatePath("/admin/import");
+  revalidatePath("/alumni");
+  revalidatePath("/");
+
+  return {
+    message: deleted.length
+      ? `Deleted ${deleted.length} spreadsheet-imported profile${deleted.length === 1 ? "" : "s"}. Their database media links were removed; the files themselves remain in Google Drive.`
+      : "There are no spreadsheet-imported profiles to delete.",
+  };
+}
+
+export async function getImportedAlumniCount() {
+  await requireAdmin();
+  const [result] = await db.select({ total: count() }).from(alumni).where(isNotNull(alumni.sourceRowNumber));
+  return result?.total ?? 0;
 }

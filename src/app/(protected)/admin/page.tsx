@@ -43,7 +43,7 @@ export default async function AdminPage() {
         <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--muted)]">Create profiles, add Google Drive media links, preview records, and control what is ready to publish. Imported spreadsheet records are saved as drafts.</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link className="rounded-full bg-[var(--maroon)] px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--maroon-dark)]" href="/admin/alumni">Manage alumni</Link>
-          <Link className="rounded-full border border-[var(--line)] px-5 py-3 text-sm font-semibold hover:border-[var(--maroon)] hover:text-[var(--maroon)]" href="/admin/import">Import spreadsheet CSV</Link>
+          <Link className="rounded-full border border-[var(--line)] px-5 py-3 text-sm font-semibold hover:border-[var(--maroon)] hover:text-[var(--maroon)]" href="/admin/import">Import spreadsheet data</Link>
           <Link className="rounded-full border border-[var(--line)] px-5 py-3 text-sm font-semibold hover:border-[var(--maroon)] hover:text-[var(--maroon)]" href="/admin/users">Manage admin accounts</Link>
         </div>
         <p className="mt-10 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--maroon)]">Phase 1 foundation</p>
