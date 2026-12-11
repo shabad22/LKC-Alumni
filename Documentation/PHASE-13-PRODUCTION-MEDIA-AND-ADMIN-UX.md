@@ -8,8 +8,8 @@
   **ਪੰਜਾਬੀ:** Secondary admins ਲਈ owner-only password reset form ਜੋੜਿਆ। Password ਘੱਟੋ-ਘੱਟ 12 characters ਦਾ ਹੋਵੇਗਾ, protected owner ਦਾ password ਇੱਥੋਂ ਨਹੀਂ ਬਦਲ ਸਕਦਾ ਅਤੇ ਸਫਲ reset ਤੋਂ ਬਾਅਦ target admin ਦੇ active sessions revoke ਹੋ ਜਾਂਦੇ ਹਨ।
 - 🟩 **English:** Reworked the admin header and navigation for narrow screens, and made password reset controls wrap into a mobile-friendly layout.
   **ਪੰਜਾਬੀ:** Admin header ਅਤੇ navigation ਨੂੰ ਛੋਟੀਆਂ screens ਲਈ ਮੁੜ ਬਣਾਇਆ ਅਤੇ password reset controls ਨੂੰ mobile-friendly layout ਵਿੱਚ wrap ਕੀਤਾ।
-- 🟩 **English:** `package.json` parses as valid JSON, `npm run build` passes, and `git diff --check` passes. The `/share-story` Drive status query now runs at request time instead of requiring Neon during build-time prerendering.
-  **ਪੰਜਾਬੀ:** `package.json` valid JSON ਹੈ, `npm run build` ਅਤੇ `git diff --check` ਸਫਲ ਹਨ। `/share-story` Drive status query ਹੁਣ build-time prerendering ਦੌਰਾਨ Neon ਦੀ ਲੋੜ ਪਾਉਣ ਦੀ ਬਜਾਏ request time ਉੱਤੇ ਚੱਲਦੀ ਹੈ।
+- 🟩 **English:** `package.json` parses as valid JSON, `npm run build` passes, and `git diff --check` passes. The `/share-story` Drive status query runs at request time instead of requiring Neon during build-time prerendering. The `npm run dev` script uses Webpack to avoid the local Tailwind Turbopack loader error.
+  **ਪੰਜਾਬੀ:** `package.json` valid JSON ਹੈ, `npm run build` ਅਤੇ `git diff --check` ਸਫਲ ਹਨ। `/share-story` Drive status query ਹੁਣ build-time prerendering ਦੌਰਾਨ Neon ਦੀ ਲੋੜ ਪਾਉਣ ਦੀ ਬਜਾਏ request time ਉੱਤੇ ਚੱਲਦੀ ਹੈ। `npm run dev` ਹੁਣ local Tailwind Turbopack loader error ਤੋਂ ਬਚਣ ਲਈ Webpack ਵਰਤਦਾ ਹੈ।
 - 🟧 **English:** Production media upload and phone-size browser review remain to be completed after Vercel environment setup and deployment.
   **ਪੰਜਾਬੀ:** Vercel environment setup ਅਤੇ deployment ਤੋਂ ਬਾਅਦ production media upload ਅਤੇ phone-size browser review ਕਰਨੇ ਬਾਕੀ ਹਨ।
 
