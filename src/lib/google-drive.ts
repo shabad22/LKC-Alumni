@@ -8,6 +8,18 @@ import { googleDriveIntegration } from "@/db/schema";
 const DRIVE_API = "https://www.googleapis.com/drive/v3";
 const DRIVE_UPLOAD_API = "https://www.googleapis.com/upload/drive/v3";
 const DRIVE_INTEGRATION_ID = "lkc-alumni-drive";
+
+type DrivePermission = {
+  id?: string;
+  type?: string;
+  role?: string;
+  permissionDetails?: { inherited?: boolean }[];
+};
+
+export type DriveVisibilityChange =
+  | { kind: "created"; permissionId: string }
+  | { kind: "updated"; permissionId: string; previousRole: string }
+  | { kind: "deleted"; permissions: { role: string }[] };
 const DEFAULT_DRIVE_FOLDERS = {
   GOOGLE_DRIVE_PENDING_FOLDER_ID: "1tfOaxHClX9w2hta4ZbukTHm2_xd3Qds4",
   GOOGLE_DRIVE_PUBLIC_PHOTO_FOLDER_ID: "1AKGcOFC6jo3HF1veh6_nBCUi9jGLvzPE",
@@ -119,16 +131,86 @@ export async function createDriveResumableUpload(input: {
 }
 
 export async function moveDriveFile(fileId: string, targetFolderId: string): Promise<string[] | null> {
-  const metadataResponse = await driveApiFetch(`/files/${encodeURIComponent(fileId)}?fields=id,parents`);
+  const metadataResponse = await driveApiFetch(`/files/${encodeURIComponent(fileId)}?fields=id,parents&supportsAllDrives=true`);
   if (!metadataResponse.ok) throw new Error(`Could not inspect Drive file ${fileId} (${metadataResponse.status}).`);
   const metadata = await metadataResponse.json() as { parents?: string[] };
   const parents = metadata.parents ?? [];
   if (parents.includes(targetFolderId)) return null;
-  const query = new URLSearchParams({ addParents: targetFolderId, fields: "id,parents" });
+  const query = new URLSearchParams({ addParents: targetFolderId, fields: "id,parents", supportsAllDrives: "true" });
   if (parents.length) query.set("removeParents", parents.join(","));
   const moved = await driveApiFetch(`/files/${encodeURIComponent(fileId)}?${query}`, { method: "PATCH" });
   if (!moved.ok) throw new Error(`Could not move Drive file ${fileId} (${moved.status}).`);
   return parents;
+}
+
+export async function setDriveFilePublic(fileId: string, isPublic: boolean): Promise<DriveVisibilityChange | null> {
+  const query = new URLSearchParams({
+    fields: "permissions(id,type,role,permissionDetails(inherited))",
+    supportsAllDrives: "true",
+  });
+  const response = await driveApiFetch(`/files/${encodeURIComponent(fileId)}/permissions?${query}`);
+  if (!response.ok) throw new Error(`Could not inspect Drive sharing for file ${fileId} (${response.status}).`);
+  const payload = await response.json() as { permissions?: DrivePermission[] };
+  const directAnyone = (payload.permissions ?? []).filter((permission) =>
+    permission.type === "anyone" &&
+    permission.id &&
+    !permission.permissionDetails?.some((detail) => detail.inherited),
+  );
+
+  if (isPublic) {
+    const existing = directAnyone[0];
+    if (existing?.id && existing.role === "reader") return null;
+    if (existing?.id) {
+      const updated = await driveApiFetch(`/files/${encodeURIComponent(fileId)}/permissions/${encodeURIComponent(existing.id)}?supportsAllDrives=true`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ role: "reader" }),
+      });
+      if (!updated.ok) throw new Error(`Could not set public viewer access for Drive file ${fileId} (${updated.status}).`);
+      return { kind: "updated", permissionId: existing.id, previousRole: existing.role ?? "reader" };
+    }
+    const created = await driveApiFetch(`/files/${encodeURIComponent(fileId)}/permissions?supportsAllDrives=true`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ type: "anyone", role: "reader" }),
+    });
+    if (!created.ok) throw new Error(`Could not enable public viewer access for Drive file ${fileId} (${created.status}). Check the Workspace external-sharing policy.`);
+    const permission = await created.json() as DrivePermission;
+    if (!permission.id) throw new Error(`Google Drive did not return the new public permission for file ${fileId}.`);
+    return { kind: "created", permissionId: permission.id };
+  }
+
+  if (!directAnyone.length) return null;
+  for (const permission of directAnyone) {
+    const deleted = await driveApiFetch(`/files/${encodeURIComponent(fileId)}/permissions/${encodeURIComponent(permission.id!)}?supportsAllDrives=true`, { method: "DELETE" });
+    if (!deleted.ok) throw new Error(`Could not remove public viewer access from Drive file ${fileId} (${deleted.status}).`);
+  }
+  return { kind: "deleted", permissions: directAnyone.map((permission) => ({ role: permission.role ?? "reader" })) };
+}
+
+export async function restoreDriveFileVisibility(fileId: string, change: DriveVisibilityChange) {
+  if (change.kind === "created") {
+    const response = await driveApiFetch(`/files/${encodeURIComponent(fileId)}/permissions/${encodeURIComponent(change.permissionId)}?supportsAllDrives=true`, { method: "DELETE" });
+    if (!response.ok) throw new Error(`Could not roll back public Drive sharing for file ${fileId} (${response.status}).`);
+    return;
+  }
+  if (change.kind === "updated") {
+    const response = await driveApiFetch(`/files/${encodeURIComponent(fileId)}/permissions/${encodeURIComponent(change.permissionId)}?supportsAllDrives=true`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ role: change.previousRole }),
+    });
+    if (!response.ok) throw new Error(`Could not restore Drive sharing for file ${fileId} (${response.status}).`);
+    return;
+  }
+  for (const permission of change.permissions) {
+    const response = await driveApiFetch(`/files/${encodeURIComponent(fileId)}/permissions?supportsAllDrives=true`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ type: "anyone", role: permission.role }),
+    });
+    if (!response.ok) throw new Error(`Could not restore Drive sharing for file ${fileId} (${response.status}).`);
+  }
 }
 
 export async function restoreDriveFileParents(fileId: string, previousParents: string[]) {

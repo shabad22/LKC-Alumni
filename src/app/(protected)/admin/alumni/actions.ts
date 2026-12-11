@@ -6,7 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { db } from "@/db";
 import { alumni, alumniMedia } from "@/db/schema";
 import { isAlumniPhotoUrl, isAlumniStatus, isConsentStatus, makeAlumniSlug } from "@/lib/alumni-validation";
-import { getDriveFolderId, moveDriveFile, restoreDriveFileParents } from "@/lib/google-drive";
+import { getDriveFolderId, moveDriveFile, restoreDriveFileParents, restoreDriveFileVisibility, setDriveFilePublic, type DriveVisibilityChange } from "@/lib/google-drive";
 import { requireAdmin, requirePrimaryAdmin } from "@/lib/require-admin";
 
 type MediaInput = { type: "video" | "audio"; url: string };
@@ -229,6 +229,7 @@ export async function updateAlumni(id: string, _previous: AlumniSaveState, formD
   const publicStatus = values.status === "published" && values.consentStatus === "granted";
   const hasDriveAssets = Boolean(existing.photoDriveFileId || currentMedia.some((item) => item.googleDriveFileId));
   const movedFiles: { id: string; parents: string[] }[] = [];
+  const changedVisibility: { id: string; change: DriveVisibilityChange }[] = [];
 
   try {
     if (hasDriveAssets) {
@@ -237,15 +238,21 @@ export async function updateAlumni(id: string, _previous: AlumniSaveState, formD
       const videoTarget = publicStatus ? getDriveFolderId("GOOGLE_DRIVE_PUBLIC_VIDEO_FOLDER_ID") : pendingFolder;
       if (existing.photoDriveFileId) {
         const keepPhoto = values.photoUrl === existing.photoUrl;
-        const parents = await moveDriveFile(existing.photoDriveFileId, publicStatus && keepPhoto ? photoTarget : pendingFolder);
+        const publishPhoto = publicStatus && keepPhoto;
+        const parents = await moveDriveFile(existing.photoDriveFileId, publishPhoto ? photoTarget : pendingFolder);
         if (parents) movedFiles.push({ id: existing.photoDriveFileId, parents });
+        const visibility = await setDriveFilePublic(existing.photoDriveFileId, publishPhoto);
+        if (visibility) changedVisibility.push({ id: existing.photoDriveFileId, change: visibility });
       }
       for (const item of currentMedia) {
         if (item.googleDriveFileId) {
           const remainsOnRecord = values.media.some((mediaItem) => mediaItem.url === item.mediaUrl);
-          const target = publicStatus && remainsOnRecord ? (item.mediaType === "video" ? videoTarget : photoTarget) : pendingFolder;
+          const publishMedia = publicStatus && remainsOnRecord;
+          const target = publishMedia ? (item.mediaType === "video" ? videoTarget : photoTarget) : pendingFolder;
           const parents = await moveDriveFile(item.googleDriveFileId, target);
           if (parents) movedFiles.push({ id: item.googleDriveFileId, parents });
+          const visibility = await setDriveFilePublic(item.googleDriveFileId, publishMedia);
+          if (visibility) changedVisibility.push({ id: item.googleDriveFileId, change: visibility });
         }
       }
     }
@@ -272,6 +279,13 @@ export async function updateAlumni(id: string, _previous: AlumniSaveState, formD
       await syncMedia(tx, id, values.media, values.mediaCaption, values.status);
     });
   } catch (error) {
+    for (const changed of changedVisibility.reverse()) {
+      try {
+        await restoreDriveFileVisibility(changed.id, changed.change);
+      } catch (rollbackError) {
+        console.error("Drive visibility rollback failed:", rollbackError instanceof Error ? rollbackError.message : "Unknown error");
+      }
+    }
     for (const moved of movedFiles.reverse()) {
       try {
         await restoreDriveFileParents(moved.id, moved.parents);
@@ -280,7 +294,7 @@ export async function updateAlumni(id: string, _previous: AlumniSaveState, formD
       }
     }
     console.error("Alumni record or media update failed:", error instanceof Error ? error.message : "Unknown error");
-    return { error: "The record could not be updated. Check the database and Google Drive connection, folder IDs, and access permissions." };
+    return { error: `The record could not be updated: ${error instanceof Error ? error.message : "Unknown error"}` };
   }
 
   refreshAdminPaths(id);

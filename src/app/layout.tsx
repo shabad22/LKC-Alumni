@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   },
   description:
     "A home for the people, memories, and stories that connect Lyallpur Khalsa College alumni.",
+  icons: { icon: "/lkc-logo.png", apple: "/lkc-logo.png" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
