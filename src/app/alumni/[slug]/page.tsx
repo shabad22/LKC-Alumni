@@ -81,7 +81,7 @@ export default async function AlumniProfilePage({ params }: AlumniProfilePagePro
                       <iframe
                         allow="autoplay; encrypted-media"
                         allowFullScreen
-                        className={`w-full border-0 bg-black ${item.mediaType === "audio" ? "h-36" : "aspect-video"}`}
+                        className={`block w-full border-0 bg-black ${item.mediaType === "audio" ? "h-36" : "h-[24rem] sm:h-[28rem] lg:h-[32rem]"}`}
                         loading="lazy"
                         referrerPolicy="no-referrer"
                         src={embedUrl}
