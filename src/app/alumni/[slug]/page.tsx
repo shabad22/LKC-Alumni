@@ -41,7 +41,7 @@ export default async function AlumniProfilePage({ params }: AlumniProfilePagePro
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--maroon)]">Lyallpur Khalsa College · Alumni story</p>
             <h1 className="mt-4 font-serif text-5xl leading-tight sm:text-6xl">{record.name}</h1>
             <p className="mt-5 text-lg leading-7 text-[var(--muted)]">
-              {[record.department, record.batchLabel ? `Class of ${record.batchLabel}` : null].filter(Boolean).join(" · ")}
+              {[record.department, record.batchLabel ? `Studied at LKC · ${record.batchLabel}` : null].filter(Boolean).join(" · ")}
             </p>
             {record.currentDesignation || record.organization ? (
               <p className="mt-3 font-medium">

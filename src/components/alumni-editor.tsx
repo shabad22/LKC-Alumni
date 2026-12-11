@@ -36,8 +36,8 @@ export function AlumniEditor({
             <input className="mt-2 w-full rounded-xl border border-[var(--line)] px-4 py-3 outline-none focus:border-[var(--maroon)]" defaultValue={record?.department ?? ""} maxLength={200} name="department" placeholder="e.g. Computer Science" />
           </label>
           <label className="block text-sm font-medium">
-            Passing batch / year
-            <input className="mt-2 w-full rounded-xl border border-[var(--line)] px-4 py-3 outline-none focus:border-[var(--maroon)]" defaultValue={record?.batchLabel ?? ""} maxLength={80} name="batchLabel" placeholder="e.g. 1999–2002" />
+            Study period at LKC
+            <input className="mt-2 w-full rounded-xl border border-[var(--line)] px-4 py-3 outline-none focus:border-[var(--maroon)]" defaultValue={record?.batchLabel ?? ""} maxLength={80} name="batchLabel" placeholder="e.g. 1998–2001 or 1998" />
           </label>
           <label className="block text-sm font-medium">
             Current designation

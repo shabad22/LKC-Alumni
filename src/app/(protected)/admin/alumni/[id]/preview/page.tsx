@@ -53,7 +53,7 @@ export default async function AlumniPreviewPage({ params }: { params: Promise<{ 
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/65">Lyallpur Khalsa College · Alumni</p>
             <h2 className="mt-3 font-serif text-4xl sm:text-5xl">{record.name}</h2>
-            <p className="mt-3 text-sm text-white/75">{[record.department, record.batchLabel && `Batch ${record.batchLabel}`].filter(Boolean).join(" · ") || "Department and batch not added"}</p>
+            <p className="mt-3 text-sm text-white/75">{[record.department, record.batchLabel && `Studied at LKC · ${record.batchLabel}`].filter(Boolean).join(" · ") || "Department and study period not added"}</p>
           </div>
         </header>
 

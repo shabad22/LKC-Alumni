@@ -47,7 +47,7 @@ export function PublicAlumniCard({ alumnus }: PublicAlumniCardProps) {
         )}
         {alumnus.batchLabel ? (
           <span className="absolute bottom-4 left-4 rounded-full border border-white/30 bg-white/90 px-3 py-1.5 text-xs font-semibold text-[var(--maroon)] shadow-sm">
-            Class of {alumnus.batchLabel}
+            At LKC · {alumnus.batchLabel}
           </span>
         ) : null}
       </div>

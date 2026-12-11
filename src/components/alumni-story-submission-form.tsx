@@ -153,8 +153,8 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
           <input autoComplete="name" className={fieldClass} maxLength={200} name="name" placeholder="Your name as an LKC alumnus/a" required />
         </label>
         <label className="block text-sm font-semibold">
-          Passing batch / year <span className="text-[var(--saffron)]">*</span>
-          <input className={fieldClass} maxLength={80} name="batchLabel" placeholder="e.g. 1998 or 1998–2001" required />
+          Study period at LKC <span className="text-[var(--saffron)]">*</span>
+          <input className={fieldClass} maxLength={80} name="batchLabel" placeholder="Years you studied at LKC, e.g. 1998–2001" required />
         </label>
         <label className="block text-sm font-semibold">
           Department
