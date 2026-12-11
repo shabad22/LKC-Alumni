@@ -5,6 +5,7 @@ const navigation = [
   { href: "/", label: "Home" },
   { href: "/history", label: "College history" },
   { href: "/alumni", label: "Alumni" },
+  { href: "/share-story", label: "Share your story" },
   { href: "/#community", label: "Our values" },
   { href: "/#stories", label: "Alumni stories" },
 ];

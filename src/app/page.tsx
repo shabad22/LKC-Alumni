@@ -44,6 +44,9 @@ export default async function Home() {
               <Link className="rounded-full border border-white/30 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10" href="/history">
                 Explore our history
               </Link>
+            <Link className="rounded-full border border-white/30 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10" href="/share-story">
+              Share your LKC story
+            </Link>
             </div>
             <p className="mt-10 max-w-xl border-l-2 border-[var(--saffron)] pl-4 text-sm leading-6 text-white/60">
               Khalsa High School began in Lyallpur in 1908. After Partition, the college made a new home in Jalandhar.
@@ -172,6 +175,7 @@ export default async function Home() {
           <div className="flex flex-wrap gap-5 text-xs font-semibold text-[var(--muted)]">
             <Link className="hover:text-[var(--blue)]" href="/history">College history</Link>
             <Link className="hover:text-[var(--blue)]" href="/alumni">Alumni directory</Link>
+            <Link className="hover:text-[var(--blue)]" href="/share-story">Share your story</Link>
             <Link className="hover:text-[var(--blue)]" href="/sign-in">Admin sign in</Link>
           </div>
         </div>

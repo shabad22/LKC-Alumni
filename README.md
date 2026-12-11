@@ -74,6 +74,12 @@ The Lyallpur Khalsa College alumni website, built with Next.js App Router, Bette
 - The original `ADMIN_EMAILS` account is promoted to the database admin role on its first authenticated admin request.
 - The first email in `ADMIN_EMAILS` is permanently marked as the protected primary administrator on its first admin request. Other administrator accounts can be removed from **Admin accounts**.
 
+## Public alumni story submissions
+
+- Alumni can submit their name, department, passing batch, current designation, workplace/location, and LKC journey at `/share-story`.
+- Every submission is saved as a private `draft` with consent `pending`; no public submission can choose its publication or consent status.
+- Admins review submissions under **Admin → Alumni records → Drafts**. To publish, edit the record, confirm consent as **Granted**, select **Published**, and save. Records can also remain drafts or be archived.
+
 ## Phase-by-phase documentation
 
 See [Documentation/PHASE-01-02-IMPLEMENTATION-LOG.md](Documentation/PHASE-01-02-IMPLEMENTATION-LOG.md) for the Punjabi/English phase log and owner verification steps. Green markers indicate completed work; orange markers indicate checks for the project owner.
@@ -87,6 +93,8 @@ See [Documentation/PHASE-07-ADMIN-MANAGEMENT.md](Documentation/PHASE-07-ADMIN-MA
 See [Documentation/PHASE-08-CSV-IMPORT-TEMPLATE.md](Documentation/PHASE-08-CSV-IMPORT-TEMPLATE.md) for the downloadable import template and owner checks.
 
 See [Documentation/PHASE-09-ADMIN-ACCOUNT-REMOVAL.md](Documentation/PHASE-09-ADMIN-ACCOUNT-REMOVAL.md) for primary-admin protection and secondary-admin removal checks.
+
+See [Documentation/PHASE-10-PUBLIC-STORY-SUBMISSIONS.md](Documentation/PHASE-10-PUBLIC-STORY-SUBMISSIONS.md) for the alumni submission and moderation workflow.
 
 ## Curated alumni profiles
 
