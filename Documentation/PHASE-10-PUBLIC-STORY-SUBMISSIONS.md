@@ -26,4 +26,4 @@
 
 - 🟩 **English:** `npm run build` and `npm run lint` passed. The build includes `/share-story`. A live submission and moderation walkthrough remain owner verification.
   **ਪੰਜਾਬੀ:** `npm run build` ਅਤੇ `npm run lint` ਸਫਲ ਰਹੇ। Build ਵਿੱਚ `/share-story` ਸ਼ਾਮਲ ਹੈ। Live submission ਅਤੇ moderation walkthrough ਤੁਹਾਡੇ ਵੱਲੋਂ verify ਕਰਨਾ ਬਾਕੀ ਹੈ।
-- 🟩 **Git commit / Git commit:** Pending.
+- 🟩 **Git commit / Git commit:** `df385d3` — `feat: add public alumni story submissions`
