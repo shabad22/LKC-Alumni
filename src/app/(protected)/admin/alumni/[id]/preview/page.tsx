@@ -73,8 +73,8 @@ export default async function AlumniPreviewPage({ params }: { params: Promise<{ 
                       <article className="overflow-hidden rounded-2xl border border-[var(--line)]" key={item.id}>
                         <div className="flex items-start justify-between gap-4 p-5">
                           <div>
-                            <p className="font-semibold">{item.title || (item.mediaType === "audio" ? "Voice recording" : "Alumni video")}</p>
-                            {item.caption ? <p className="mt-2 text-sm leading-6 text-[var(--muted)]">{item.caption}</p> : null}
+                            {item.mediaType === "audio" ? <p className="font-semibold">Voice recording</p> : null}
+                            {item.caption ? <p className={`${item.mediaType === "audio" ? "mt-2 " : ""}text-sm leading-6 text-[var(--muted)]`}>{item.caption}</p> : null}
                           </div>
                           <span className="rounded-full bg-[var(--paper)] px-3 py-1 text-xs capitalize text-[var(--muted)]">{item.mediaType}</span>
                         </div>
@@ -85,7 +85,7 @@ export default async function AlumniPreviewPage({ params }: { params: Promise<{ 
                             loading="lazy"
                             referrerPolicy="no-referrer"
                             src={embedUrl}
-                            title={item.title || `${record.name} ${item.mediaType}`}
+                            title={`${record.name} ${item.mediaType === "audio" ? "voice recording" : "video message"}`}
                           />
                         ) : (
                           <p className="mx-5 mb-5 rounded-xl bg-[var(--paper)] p-4 text-sm text-[var(--muted)]">This link cannot be embedded. Use the Drive link below to review it.</p>

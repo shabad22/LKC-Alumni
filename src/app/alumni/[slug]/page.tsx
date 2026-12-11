@@ -71,10 +71,12 @@ export default async function AlumniProfilePage({ params }: AlumniProfilePagePro
                 const embedUrl = driveEmbedUrl(item.mediaUrl);
                 return (
                   <article className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white" key={item.id}>
-                    <div className="border-b border-[var(--line)] px-5 py-4">
-                      <p className="font-semibold">{item.title || (item.mediaType === "audio" ? "Voice recording" : "Alumni video")}</p>
-                      {item.caption ? <p className="mt-1 text-sm leading-6 text-[var(--muted)]">{item.caption}</p> : null}
-                    </div>
+                    {item.mediaType === "audio" || item.caption ? (
+                      <div className="border-b border-[var(--line)] px-5 py-4">
+                        {item.mediaType === "audio" ? <p className="font-semibold">Voice recording</p> : null}
+                        {item.caption ? <p className={`${item.mediaType === "audio" ? "mt-1 " : ""}text-sm leading-6 text-[var(--muted)]`}>{item.caption}</p> : null}
+                      </div>
+                    ) : null}
                     {embedUrl ? (
                       <iframe
                         allow="autoplay; encrypted-media"
@@ -83,7 +85,7 @@ export default async function AlumniProfilePage({ params }: AlumniProfilePagePro
                         loading="lazy"
                         referrerPolicy="no-referrer"
                         src={embedUrl}
-                        title={item.title || `${record.name} ${item.mediaType}`}
+                        title={`${record.name} ${item.mediaType === "audio" ? "voice recording" : "video message"}`}
                       />
                     ) : (
                       <div className="p-5 text-sm text-[var(--muted)]">This Drive link cannot be embedded.</div>
