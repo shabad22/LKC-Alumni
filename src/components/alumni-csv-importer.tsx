@@ -23,7 +23,7 @@ export function AlumniCsvImporter() {
       <section className="rounded-2xl border border-[var(--line)] bg-white p-6 sm:p-8">
         <h2 className="font-serif text-2xl">Choose a spreadsheet</h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--muted)]">
-          Use the columns `S No.`, `Name`, `Batch Year`, `Department`, `Location`, `Designation`, `Video Link`, `Photo Link`, `Journey`, `Source`, and `Source URL`. The importer accepts CSV and .xlsx files. Missing profile fields stay blank; imported profiles remain drafts until reviewed.
+          Use the columns `S No.`, `Name`, `Batch Year`, `Department`, `Location`, `Designation`, `Mobile Number`, `Email Address`, `Video Link`, `Photo Link`, `Journey`, `Source`, and `Source URL`. Mobile Number and Email Address are optional. The importer accepts CSV and .xlsx files. Missing profile fields stay blank; imported profiles remain drafts until reviewed.
         </p>
         <p className="mt-2 max-w-3xl text-xs leading-5 text-[var(--muted)]">Name is required, and the first worksheet must contain the alumni table. Put Google Drive share links in the Photo Link and Video Link columns; the importer does not change Drive sharing permissions. Spreadsheet imports do not upload embedded media. Use the public story form for file uploads, which enter the Pending review flow.</p>
         <form action={previewAction} className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end">
@@ -66,12 +66,13 @@ export function AlumniCsvImporter() {
           ) : null}
 
           <div className="mt-6 overflow-x-auto rounded-xl border border-[var(--line)]">
-            <table className="w-full min-w-[850px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[950px] border-collapse text-left text-sm">
               <thead className="bg-[var(--paper)] text-xs uppercase tracking-[0.1em] text-[var(--muted)]">
                 <tr>
                   <th className="px-4 py-3">CSV row</th>
                   <th className="px-4 py-3">Alumnus</th>
                   <th className="px-4 py-3">Department / batch</th>
+                  <th className="px-4 py-3">Contact</th>
                   <th className="px-4 py-3">Links</th>
                   <th className="px-4 py-3">Review</th>
                 </tr>
@@ -87,6 +88,10 @@ export function AlumniCsvImporter() {
                     <td className="px-4 py-4">
                       <p>{row.department || "Department blank"}</p>
                       <p className="mt-1 text-xs text-[var(--muted)]">{row.batchLabel || "Batch blank"}</p>
+                    </td>
+                    <td className="px-4 py-4 text-xs text-[var(--muted)]">
+                      <p>{row.mobileNumber || "No mobile number"}</p>
+                      <p className="mt-1">{row.contactEmail || "No email address"}</p>
                     </td>
                     <td className="px-4 py-4 text-xs text-[var(--muted)]">
                       {row.photoLink ? <p>Photo link included</p> : <p>No photo link</p>}

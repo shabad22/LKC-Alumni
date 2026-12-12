@@ -19,7 +19,7 @@ const MAX_CSV_BYTES = 400_000;
 const MAX_SPREADSHEET_BYTES = 4_000_000;
 const MAX_CSV_ROWS = 1000;
 const expectedHeaders = ["S No.", "Name", "Batch Year", "Department", "Location", "Designation", "Video Link", "Photo Link"];
-const optionalHeaders = ["S No.", "Batch Year", "Department", "Location", "Designation", "Video Link", "Photo Link", "Journey", "Source", "Source URL"];
+const optionalHeaders = ["S No.", "Batch Year", "Department", "Location", "Designation", "Mobile Number", "Email Address", "Video Link", "Photo Link", "Journey", "Source", "Source URL"];
 
 type CsvRow = {
   rowNumber: number;
@@ -29,6 +29,8 @@ type CsvRow = {
   department: string;
   location: string;
   designation: string;
+  mobileNumber: string;
+  contactEmail: string;
   videoLink: string;
   photoLink: string;
   journey: string;
@@ -102,6 +104,8 @@ function parseCsv(csvText: string) {
     const department = record.Department?.trim() ?? "";
     const location = record.Location?.trim() ?? "";
     const designation = record.Designation?.trim() ?? "";
+    const mobileNumber = record["Mobile Number"]?.trim() ?? "";
+    const contactEmail = record["Email Address"]?.trim().toLowerCase() ?? "";
     const videoLink = record["Video Link"]?.trim() ?? "";
     const photoLink = record["Photo Link"]?.trim() ?? "";
     const journey = record.Journey?.trim() ?? "";
@@ -117,6 +121,9 @@ function parseCsv(csvText: string) {
     if (department.length > 200) errors.push("Department exceeds 200 characters.");
     if (designation.length > 240) errors.push("Designation exceeds 240 characters.");
     if (location.length > 240) errors.push("Location exceeds 240 characters.");
+    if (mobileNumber.length > 40) errors.push("Mobile Number exceeds 40 characters.");
+    if (contactEmail.length > 254) errors.push("Email Address exceeds 254 characters.");
+    if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) errors.push("Email Address must be valid or left blank.");
     if (videoLink && !isGoogleDriveUrl(videoLink)) errors.push("Video Link must be a secure Google Drive URL.");
     if (photoLink && !isAlumniPhotoUrl(photoLink)) errors.push("Photo Link must be a secure Google Drive URL or a bundled /alumni-photos/ image path.");
     if (journey.length > 10000) errors.push("Journey exceeds 10,000 characters.");
@@ -141,6 +148,8 @@ function parseCsv(csvText: string) {
       department,
       location,
       designation,
+      mobileNumber,
+      contactEmail,
       videoLink,
       photoLink,
       journey,
@@ -282,6 +291,8 @@ export async function importAlumniCsv(
           ...(row.batchLabel ? { batchLabel: row.batchLabel } : {}),
           ...(row.location ? { currentLocation: row.location } : {}),
           ...(row.designation ? { currentDesignation: row.designation } : {}),
+          ...(row.mobileNumber ? { mobileNumber: row.mobileNumber } : {}),
+          ...(row.contactEmail ? { contactEmail: row.contactEmail } : {}),
           ...(row.photoLink ? { photoUrl: row.photoLink } : {}),
           ...(row.journey ? { journey: row.journey } : {}),
           ...(row.sourceLabel ? { sourceLabel: row.sourceLabel } : {}),
@@ -325,6 +336,8 @@ export async function importAlumniCsv(
         department: row.department || null,
         currentLocation: row.location || null,
         currentDesignation: row.designation || null,
+        mobileNumber: row.mobileNumber || null,
+        contactEmail: row.contactEmail || null,
         photoUrl: row.photoLink || null,
         journey: row.journey || null,
         sourceLabel: row.sourceLabel || null,
