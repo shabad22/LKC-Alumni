@@ -41,6 +41,8 @@ export const alumni = pgTable(
     currentDesignation: varchar("current_designation", { length: 240 }),
     organization: varchar("organization", { length: 240 }),
     currentLocation: varchar("current_location", { length: 240 }),
+    mobileNumber: varchar("mobile_number", { length: 40 }),
+    contactEmail: varchar("contact_email", { length: 254 }),
     journey: text("journey"),
     sourceLabel: varchar("source_label", { length: 200 }),
     sourceUrl: text("source_url"),

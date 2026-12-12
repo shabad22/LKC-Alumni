@@ -111,7 +111,7 @@ export async function GET() {
   const recordNames = new Map(records.map((record) => [record.id, record.name]));
 
   const alumniHeaders = [
-    "Record ID", "Profile slug", "Name", "Study period at LKC", "Department", "Designation", "Organization", "Location", "Story / journey", "Photo URL", "Photo Drive file ID", "Video URL(s)", "Source", "Source URL", "Publication status", "Consent status", "Publication consent", "Featured", "Published at", "Created at", "Updated at", "Import source row",
+    "Record ID", "Profile slug", "Name", "Study period at LKC", "Department", "Designation", "Organization", "Location", "Mobile number", "Email address", "Story / journey", "Photo URL", "Photo Drive file ID", "Video URL(s)", "Source", "Source URL", "Publication status", "Consent status", "Publication consent", "Featured", "Published at", "Created at", "Updated at", "Import source row",
   ];
   const alumniRows: CellValue[][] = records.map((record) => {
     const recordMedia = mediaByAlumni.get(record.id) ?? [];
@@ -124,6 +124,8 @@ export async function GET() {
       record.currentDesignation,
       record.organization,
       record.currentLocation,
+      record.mobileNumber,
+      record.contactEmail,
       record.journey,
       record.photoUrl,
       record.photoDriveFileId,
@@ -165,7 +167,7 @@ export async function GET() {
   }
 
   const workbook = createXlsx([
-    { name: "Alumni backup", headers: alumniHeaders, widths: [38, 32, 28, 22, 24, 30, 30, 26, 60, 48, 38, 60, 28, 48, 20, 18, 20, 14, 24, 24, 24, 18], rows: alumniRows },
+    { name: "Alumni backup", headers: alumniHeaders, widths: [38, 32, 28, 22, 24, 30, 30, 26, 22, 34, 60, 48, 38, 60, 28, 48, 20, 18, 20, 14, 24, 24, 24, 18], rows: alumniRows },
     { name: "Media links", headers: mediaHeaders, widths: [38, 28, 16, 60, 38, 36, 48, 20, 16, 24, 24], rows: mediaRows },
   ]);
   const date = new Date().toISOString().slice(0, 10);

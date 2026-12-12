@@ -172,6 +172,16 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
           Current location
           <input className={fieldClass} maxLength={240} name="currentLocation" placeholder="City, country (optional)" />
         </label>
+        <label className="block text-sm font-semibold">
+          Mobile number (optional)
+          <input autoComplete="tel" className={fieldClass} maxLength={40} name="mobileNumber" placeholder="Include country code if possible" type="tel" />
+          <span className="mt-2 block text-xs font-normal leading-5 text-[var(--muted)]">For the LKC team to contact you; it will not appear on your public profile.</span>
+        </label>
+        <label className="block text-sm font-semibold">
+          Email address (optional)
+          <input autoComplete="email" className={fieldClass} maxLength={254} name="contactEmail" placeholder="you@example.com" type="email" />
+          <span className="mt-2 block text-xs font-normal leading-5 text-[var(--muted)]">For the LKC team to contact you; it will not appear on your public profile.</span>
+        </label>
         <label className="block text-sm font-semibold sm:col-span-2">
           Your LKC journey <span className="text-[var(--saffron)]">*</span>
           <textarea className={fieldClass + " min-h-48 resize-y leading-7"} maxLength={10000} name="journey" placeholder="What do you remember most about LKC? What has your journey been since graduation?" required />

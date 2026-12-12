@@ -43,14 +43,19 @@ export async function submitAlumniStory(
   const currentDesignation = readText(formData, "currentDesignation");
   const organization = readText(formData, "organization");
   const currentLocation = readText(formData, "currentLocation");
+  const mobileNumber = readText(formData, "mobileNumber");
+  const contactEmail = readText(formData, "contactEmail").toLowerCase();
   const journey = readText(formData, "journey");
 
   if (!name || name.length > 200) return { error: "Enter your name (up to 200 characters)." };
   if (!batchLabel || batchLabel.length > 80) return { error: "Enter your passing batch or year (up to 80 characters)." };
   if (!currentDesignation || currentDesignation.length > 240) return { error: "Enter your current designation (up to 240 characters)." };
   if (!journey || journey.length > 10000) return { error: "Write your story (up to 10,000 characters)." };
-  if (department.length > 200 || organization.length > 240 || currentLocation.length > 240) {
+  if (department.length > 200 || organization.length > 240 || currentLocation.length > 240 || mobileNumber.length > 40 || contactEmail.length > 254) {
     return { error: "One or more optional fields are longer than allowed." };
+  }
+  if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) {
+    return { error: "Enter a valid email address or leave the field blank." };
   }
   if (formData.get("submissionConsent") !== "yes") {
     return { error: "Please confirm that you understand the review and publication process." };
@@ -70,6 +75,8 @@ export async function submitAlumniStory(
       currentDesignation,
       organization: organization || null,
       currentLocation: currentLocation || null,
+      mobileNumber: mobileNumber || null,
+      contactEmail: contactEmail || null,
       journey,
       sourceLabel: "Public alumni submission",
       status: "draft",

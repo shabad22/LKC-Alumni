@@ -47,6 +47,8 @@ function readAlumniForm(formData: FormData) {
   const currentDesignation = readText(formData, "currentDesignation");
   const organization = readText(formData, "organization");
   const currentLocation = readText(formData, "currentLocation");
+  const mobileNumber = readText(formData, "mobileNumber");
+  const contactEmail = readText(formData, "contactEmail").toLowerCase();
   const photoUrl = readText(formData, "photoUrl");
   const journey = readText(formData, "journey");
   const sourceLabel = readText(formData, "sourceLabel");
@@ -56,8 +58,11 @@ function readAlumniForm(formData: FormData) {
   const consent = readText(formData, "consentStatus");
 
   if (!name || name.length > 200) throw new Error("Enter a name of up to 200 characters.");
-  if (department.length > 200 || batchLabel.length > 80 || currentDesignation.length > 240 || organization.length > 240 || currentLocation.length > 240) {
+  if (department.length > 200 || batchLabel.length > 80 || currentDesignation.length > 240 || organization.length > 240 || currentLocation.length > 240 || mobileNumber.length > 40 || contactEmail.length > 254) {
     throw new Error("One or more profile fields are longer than allowed.");
+  }
+  if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) {
+    throw new Error("Enter a valid email address or leave the field blank.");
   }
   if (journey.length > 10000 || mediaCaption.length > 2000 || sourceLabel.length > 200) {
     throw new Error("One or more profile text fields are longer than allowed.");
@@ -92,6 +97,8 @@ function readAlumniForm(formData: FormData) {
     currentDesignation: currentDesignation || null,
     organization: organization || null,
     currentLocation: currentLocation || null,
+    mobileNumber: mobileNumber || null,
+    contactEmail: contactEmail || null,
     photoUrl: photoUrl || null,
     journey: journey || null,
     sourceLabel: sourceLabel || null,
@@ -188,6 +195,8 @@ export async function createAlumni(_previous: AlumniSaveState, formData: FormDat
         currentDesignation: values.currentDesignation,
         organization: values.organization,
         currentLocation: values.currentLocation,
+        mobileNumber: values.mobileNumber,
+        contactEmail: values.contactEmail,
         photoUrl: values.photoUrl,
         journey: values.journey,
         sourceLabel: values.sourceLabel,
@@ -264,6 +273,8 @@ export async function updateAlumni(id: string, _previous: AlumniSaveState, formD
         currentDesignation: values.currentDesignation,
         organization: values.organization,
         currentLocation: values.currentLocation,
+        mobileNumber: values.mobileNumber,
+        contactEmail: values.contactEmail,
         photoUrl: values.photoUrl,
         photoDriveFileId: values.photoUrl === existing.photoUrl ? existing.photoDriveFileId : null,
         journey: values.journey,

@@ -52,6 +52,14 @@ export function AlumniEditor({
             <input className="mt-2 w-full rounded-xl border border-[var(--line)] px-4 py-3 outline-none focus:border-[var(--maroon)]" defaultValue={record?.currentLocation ?? ""} maxLength={240} name="currentLocation" placeholder="e.g. Jalandhar, India" />
           </label>
           <label className="block text-sm font-medium">
+            Mobile number (optional)
+            <input autoComplete="tel" className="mt-2 w-full rounded-xl border border-[var(--line)] px-4 py-3 outline-none focus:border-[var(--maroon)]" defaultValue={record?.mobileNumber ?? ""} maxLength={40} name="mobileNumber" placeholder="Include country code if possible" type="tel" />
+          </label>
+          <label className="block text-sm font-medium">
+            Email address (optional)
+            <input autoComplete="email" className="mt-2 w-full rounded-xl border border-[var(--line)] px-4 py-3 outline-none focus:border-[var(--maroon)]" defaultValue={record?.contactEmail ?? ""} maxLength={254} name="contactEmail" placeholder="you@example.com" type="email" />
+          </label>
+          <label className="block text-sm font-medium">
             Photo link
             <input className="mt-2 w-full rounded-xl border border-[var(--line)] px-4 py-3 outline-none focus:border-[var(--maroon)]" defaultValue={record?.photoUrl ?? ""} name="photoUrl" placeholder="Drive URL or /alumni-photos/name.jpg" />
             <span className="mt-1 block text-xs text-[var(--muted)]">Use a Google Drive link or a bundled photo from the alumni presentation.</span>
