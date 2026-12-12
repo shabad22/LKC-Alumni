@@ -15,8 +15,29 @@
   --saffron: #f58634;
   --ink: #183247;
   --muted: #5f7280;
+  --surface: #ffffff;
   --line: #d9e6ee;
   --line-strong: #bad1df;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0d1720;
+  --sand: #2c2119;
+  --gold-wash: #253541;
+  --gold: #f58634;
+  --gold-light: #ffc18a;
+  --maroon: #42a5df;
+  --maroon-dark: #1976aa;
+  --blue: #49a9e7;
+  --blue-deep: #0a2b40;
+  --blue-wash: #1a3343;
+  --saffron: #f6a15c;
+  --ink: #e8f0f5;
+  --muted: #a8bac6;
+  --surface: #15232e;
+  --line: #2a3d49;
+  --line-strong: #405b6a;
 }
 
 * { box-sizing: border-box; }
@@ -29,6 +50,27 @@ body {
   font-family: Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
+:root[data-theme="dark"] .bg-white { background-color: var(--surface); }
+:root[data-theme="dark"] [class~="bg-white/95"] { background-color: color-mix(in srgb, var(--surface) 95%, transparent); }
+:root[data-theme="dark"] [class~="bg-white/90"] { background-color: color-mix(in srgb, var(--surface) 90%, transparent); }
+:root[data-theme="dark"] [class~="bg-white/80"] { background-color: color-mix(in srgb, var(--surface) 80%, transparent); }
+:root[data-theme="dark"] [class~="bg-emerald-50"] { background-color: #10352e; }
+:root[data-theme="dark"] [class~="bg-emerald-100"] { background-color: #19483c; }
+:root[data-theme="dark"] [class~="border-emerald-200"] { border-color: #28624f; }
+:root[data-theme="dark"] [class~="text-emerald-950"],
+:root[data-theme="dark"] [class~="text-emerald-900"] { color: #c4ecdc; }
+:root[data-theme="dark"] [class~="text-emerald-800"] { color: #8ed0b4; }
+:root[data-theme="dark"] [class~="bg-amber-50"] { background-color: #3a2d18; }
+:root[data-theme="dark"] [class~="bg-amber-100"] { background-color: #4b391d; }
+:root[data-theme="dark"] [class~="border-amber-200"] { border-color: #765925; }
+:root[data-theme="dark"] [class~="text-amber-950"],
+:root[data-theme="dark"] [class~="text-amber-900"] { color: #f3d69a; }
+:root[data-theme="dark"] [class~="bg-red-50"] { background-color: #3d2024; }
+:root[data-theme="dark"] [class~="border-red-200"] { border-color: #74353b; }
+:root[data-theme="dark"] [class~="text-red-800"] { color: #ffb0b0; }
+:root[data-theme="dark"] .site-theme-toggle { background-color: var(--surface); color: var(--ink); }
+:root[data-theme="dark"] img.bg-white { background-color: #ffffff; }
+:root[data-theme="dark"] .admin-navigation-link-active { color: var(--blue); }
 ::selection { background: #fbd3af; color: #073d5c; }
 :focus-visible { outline: 3px solid var(--saffron); outline-offset: 3px; }
 

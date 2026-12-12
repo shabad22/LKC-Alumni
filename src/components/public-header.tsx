@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CollegeBrand } from "@/components/college-brand";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const navigation = [
   { href: "/", label: "Home" },
@@ -25,6 +26,7 @@ export function PublicHeader() {
           <Link className="rounded-full bg-[var(--blue)] px-5 py-2.5 text-white transition hover:bg-[var(--maroon-dark)]" href="/sign-in">
             Admin sign in
           </Link>
+          <ThemeToggle />
         </nav>
 
         <details className="group relative lg:hidden">
@@ -49,6 +51,7 @@ export function PublicHeader() {
             <Link className="mt-1 rounded-xl bg-[var(--blue)] px-4 py-3 text-center text-white transition hover:bg-[var(--maroon-dark)]" href="/sign-in">
               Admin sign in
             </Link>
+            <div className="px-2 py-2"><ThemeToggle /></div>
           </nav>
         </details>
       </div>

@@ -1,6 +1,7 @@
 import { AdminSignOut } from "@/components/admin-sign-out";
 import { AdminNavigation } from "@/components/admin-navigation";
 import { CollegeBrand } from "@/components/college-brand";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { isPrimaryAdminAccount } from "@/lib/admin-ownership";
 import { requireAdmin } from "@/lib/require-admin";
 
@@ -16,7 +17,7 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
             <CollegeBrand href="/admin" subtitle="Alumni administration" />
             <span className="hidden max-w-[15rem] truncate border-l border-[var(--line)] pl-3 text-xs text-[var(--muted)] sm:block">Signed in as {admin.email}</span>
           </div>
-          <div className="shrink-0"><AdminSignOut /></div>
+          <div className="flex shrink-0 items-center gap-2"><ThemeToggle /><AdminSignOut /></div>
           <p className="w-full truncate text-xs text-[var(--muted)] sm:hidden">Signed in as {admin.email}</p>
         </div>
       </header>
