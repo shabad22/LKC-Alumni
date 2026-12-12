@@ -32,7 +32,7 @@ export default function CollegeHistoryPage() {
             The history is more than a sequence of dates. It is the story of a community that protected its library and records during Partition, rebuilt in a new city, and continued making education accessible to generations of students.
           </p>
           <div className="mt-8 rounded-2xl border-l-4 border-[var(--saffron)] bg-white p-5 text-sm leading-7 text-[var(--muted)]">
-            <p className="font-serif text-xl text-[var(--blue-deep)]">From Lyallpur to Jalandhar</p>
+            <p className="font-serif text-xl text-[var(--ink)]">From Lyallpur to Jalandhar</p>
             <p className="mt-2">The college’s alumni remain part of that journey, carrying its values into new places and new fields.</p>
           </div>
         </aside>

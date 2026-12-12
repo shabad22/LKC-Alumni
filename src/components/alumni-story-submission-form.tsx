@@ -205,11 +205,11 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
         )}
       </div>
 
-      <label className="mt-6 flex items-start gap-3 rounded-2xl bg-[var(--blue-wash)] p-4 text-sm leading-6 text-[var(--blue-deep)]">
+      <label className="mt-6 flex items-start gap-3 rounded-2xl bg-[var(--blue-wash)] p-4 text-sm leading-6 text-[var(--ink)]">
         <input className="mt-1 size-4 shrink-0 accent-[var(--blue)]" name="submissionConsent" required type="checkbox" value="yes" />
         <span>I confirm these details and media are mine to share with Lyallpur Khalsa College for review.</span>
       </label>
-      <label className="mt-3 flex items-start gap-3 rounded-2xl bg-[var(--blue-wash)] p-4 text-sm leading-6 text-[var(--blue-deep)]">
+      <label className="mt-3 flex items-start gap-3 rounded-2xl bg-[var(--blue-wash)] p-4 text-sm leading-6 text-[var(--ink)]">
         <input className="mt-1 size-4 shrink-0 accent-[var(--blue)]" name="publicationConsent" required type="checkbox" value="yes" />
         <span>I consent to LKC publishing my story, profile photo, and video on the public alumni website after the college reviews and approves them.</span>
       </label>
