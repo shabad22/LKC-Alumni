@@ -71,8 +71,34 @@ body {
 :root[data-theme="dark"] .site-theme-toggle { background-color: var(--surface); color: var(--ink); }
 :root[data-theme="dark"] img.bg-white { background-color: #ffffff; }
 :root[data-theme="dark"] .admin-navigation-link-active { color: var(--blue); }
+:root[data-theme="dark"] .public-nav-link-active,
+:root[data-theme="dark"] .public-nav-link-mobile-active { color: var(--blue); }
 ::selection { background: #fbd3af; color: #073d5c; }
 :focus-visible { outline: 3px solid var(--saffron); outline-offset: 3px; }
+
+.public-nav-link {
+  border-radius: 9999px;
+  padding: 0.55rem 0.7rem;
+  color: var(--muted);
+  transition: background-color 160ms ease, color 160ms ease, transform 120ms ease;
+}
+.public-nav-link:hover { background: var(--blue-wash); color: var(--blue); }
+.public-nav-link:active { transform: scale(0.96); background: var(--blue-wash); }
+.public-nav-link-active { background: var(--blue-wash); color: var(--blue-deep); }
+.public-nav-link-mobile {
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  transition: background-color 160ms ease, color 160ms ease, transform 120ms ease;
+}
+.public-nav-link-mobile:hover,
+.public-nav-link-mobile:active { background: var(--blue-wash); color: var(--blue); }
+.public-nav-link-mobile:active { transform: scale(0.98); }
+.public-nav-link-mobile-active {
+  background: var(--blue-wash);
+  color: var(--blue-deep);
+  box-shadow: inset 3px 0 0 var(--blue);
+  font-weight: 700;
+}
 
 .admin-navigation-link {
   flex: 0 0 auto;

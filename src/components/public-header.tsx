@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { CollegeBrand } from "@/components/college-brand";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -12,6 +15,10 @@ const navigation = [
 ];
 
 export function PublicHeader() {
+  const pathname = usePathname();
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : !href.startsWith("/#") && (pathname === href || pathname.startsWith(`${href}/`));
+
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-white/95 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:gap-5 sm:px-8 sm:py-3">
@@ -19,7 +26,12 @@ export function PublicHeader() {
 
         <nav className="hidden items-center gap-6 text-sm font-semibold text-[var(--muted)] lg:flex" aria-label="Main navigation">
           {navigation.map((item) => (
-            <Link className="rounded-md transition hover:text-[var(--blue)] focus-visible:outline-offset-4" href={item.href} key={item.href}>
+            <Link
+              aria-current={isActive(item.href) ? "page" : undefined}
+              className={`public-nav-link ${isActive(item.href) ? "public-nav-link-active" : ""}`}
+              href={item.href}
+              key={item.href}
+            >
               {item.label}
             </Link>
           ))}
@@ -44,7 +56,12 @@ export function PublicHeader() {
             className="absolute right-0 top-[calc(100%+0.75rem)] z-50 grid w-64 gap-1 rounded-2xl border border-[var(--line)] bg-white p-2.5 text-sm font-semibold text-[var(--ink)] shadow-xl shadow-[var(--blue-deep)]/15"
           >
             {navigation.map((item) => (
-              <Link className="rounded-xl px-4 py-3 transition hover:bg-[var(--blue-wash)] hover:text-[var(--blue)] focus-visible:outline-offset-[-2px]" href={item.href} key={item.href}>
+              <Link
+                aria-current={isActive(item.href) ? "page" : undefined}
+                className={`public-nav-link-mobile ${isActive(item.href) ? "public-nav-link-mobile-active" : ""}`}
+                href={item.href}
+                key={item.href}
+              >
                 {item.label}
               </Link>
             ))}
