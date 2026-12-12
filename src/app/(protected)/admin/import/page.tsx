@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AlumniCsvImporter } from "@/components/alumni-csv-importer";
+import { isPrimaryAdminAccount } from "@/lib/admin-ownership";
+import { requireAdmin } from "@/lib/require-admin";
 
 export const metadata: Metadata = { title: "Import alumni spreadsheet" };
 
-export default function AlumniImportPage() {
+export default async function AlumniImportPage() {
+  const admin = await requireAdmin();
+  const canDownloadBackup = await isPrimaryAdminAccount(admin.id);
+
   return (
     <div>
       <div className="mb-8">
@@ -21,6 +26,16 @@ export default function AlumniImportPage() {
         </div>
         <a className="inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--maroon)] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[var(--maroon-dark)]" download href="/alumni-import-template.csv">Download CSV template</a>
       </section>
+      {canDownloadBackup ? (
+        <section className="mb-8 flex flex-col gap-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-800">Primary admin backup</p>
+            <h2 className="mt-2 font-serif text-2xl">Download alumni data backup</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-emerald-950">Includes all alumni profile fields, photo links, video links, and other media links in an Excel workbook. This download is available only to the primary admin.</p>
+          </div>
+          <a className="inline-flex shrink-0 items-center justify-center rounded-full bg-emerald-800 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-900" download href="/api/admin/alumni/backup">Download Excel backup</a>
+        </section>
+      ) : null}
       <AlumniCsvImporter />
     </div>
   );
