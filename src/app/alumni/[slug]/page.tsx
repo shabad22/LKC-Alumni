@@ -98,21 +98,32 @@ export default async function AlumniProfilePage({ params }: AlumniProfilePagePro
                       </div>
                     ) : null}
                     {embedUrl ? (
-                      <iframe
-                        allow="autoplay; encrypted-media"
-                        allowFullScreen
-                        className={`block w-full border-0 bg-black ${item.mediaType === "audio" ? "h-36" : "h-[24rem] sm:h-[28rem] lg:h-[32rem]"}`}
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                        src={embedUrl}
-                        title={`${record.name} ${item.mediaType === "audio" ? "voice recording" : "video message"}`}
-                      />
+                      item.mediaType === "video" ? (
+                        <video
+                          className="block aspect-video w-full bg-black object-contain"
+                          controls
+                          controlsList="nodownload"
+                          disablePictureInPicture
+                          playsInline
+                          preload="metadata"
+                          title={`${record.name} video message`}
+                        >
+                          <source src={`/api/alumni-video/${encodeURIComponent(item.id)}`} />
+                        </video>
+                      ) : (
+                        <iframe
+                          allow="autoplay; encrypted-media"
+                          className="block h-36 w-full border-0 bg-black"
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          src={embedUrl}
+                          title={`${record.name} voice recording`}
+                        />
+                      )
                     ) : (
                       <div className="p-5 text-sm text-[var(--muted)]">This Drive link cannot be embedded.</div>
                     )}
-                    <div className="px-5 py-4">
-                      <a className="text-sm font-semibold text-[var(--maroon)] hover:underline" href={item.mediaUrl} rel="noreferrer" target="_blank">Open in Google Drive ↗</a>
-                    </div>
+                    {item.mediaType === "audio" ? <div className="px-5 py-4"><a className="text-sm font-semibold text-[var(--maroon)] hover:underline" href={item.mediaUrl} rel="noreferrer" target="_blank">Open in Google Drive ↗</a></div> : null}
                   </article>
                 );
               })}
