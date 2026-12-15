@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AdminSignOut } from "@/components/admin-sign-out";
 import { AdminNavigation } from "@/components/admin-navigation";
 import { CollegeBrand } from "@/components/college-brand";
@@ -17,7 +18,11 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
             <CollegeBrand href="/admin" subtitle="Alumni administration" />
             <span className="hidden max-w-[15rem] truncate border-l border-[var(--line)] pl-3 text-xs text-[var(--muted)] sm:block">Signed in as {admin.email}</span>
           </div>
-          <div className="flex shrink-0 items-center gap-2"><ThemeToggle /><AdminSignOut /></div>
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+            <Link className="rounded-full border border-[var(--line)] px-4 py-2 text-sm font-medium text-[var(--muted)] transition hover:border-[var(--maroon)] hover:text-[var(--maroon)]" href="/" rel="noopener noreferrer" target="_blank">Public website ↗</Link>
+            <ThemeToggle />
+            <AdminSignOut />
+          </div>
           <p className="w-full truncate text-xs text-[var(--muted)] sm:hidden">Signed in as {admin.email}</p>
         </div>
       </header>

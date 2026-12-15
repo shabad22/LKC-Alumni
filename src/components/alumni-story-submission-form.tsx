@@ -3,16 +3,19 @@
 import { startTransition, useActionState, useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { AlumniStorySubmissionState } from "@/app/share-story/actions";
+import { OnDeviceTranscription } from "@/components/on-device-transcription";
+import { getStoryMediaKind, getStoryMediaMimeType } from "@/lib/story-media";
 
 type FormAction = (previous: AlumniStorySubmissionState, formData: FormData) => Promise<AlumniStorySubmissionState>;
-type UploadFile = { kind: "photo" | "video"; file: File };
+type UploadFile = { kind: "photo" | "audio" | "video"; file: File; mimeType: string };
 
 const fieldClass = "mt-2 w-full rounded-xl border border-[var(--line)] bg-white px-4 py-3 text-sm outline-none transition placeholder:text-[var(--muted)]/70 focus:border-[var(--blue)] focus:ring-2 focus:ring-[var(--blue)]/10";
 
 export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { action: FormAction; mediaUploadsReady: boolean }) {
   const [state, formAction, isPending] = useActionState(action, {});
   const photoInput = useRef<HTMLInputElement>(null);
-  const videoInput = useRef<HTMLInputElement>(null);
+  const messageInput = useRef<HTMLInputElement>(null);
+  const journeyInput = useRef<HTMLTextAreaElement>(null);
   const selectedFiles = useRef<UploadFile[]>([]);
   const completedKinds = useRef(new Set<string>());
   const uploadStarted = useRef(false);
@@ -20,6 +23,9 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadMessage, setUploadMessage] = useState("");
   const [hasSelectedMedia, setHasSelectedMedia] = useState(false);
+  const [hasSelectedMessage, setHasSelectedMessage] = useState(false);
+  const [messageFileError, setMessageFileError] = useState("");
+  const [isTranscribing, setIsTranscribing] = useState(false);
 
   const uploadFiles = useCallback(async () => {
     if (!state.submissionId || !state.uploadToken) {
@@ -39,7 +45,7 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
     let completedBytes = 0;
 
     try {
-      for (const { kind, file } of tasks) {
+      for (const { kind, file, mimeType } of tasks) {
         const startResponse = await fetch("/api/story-uploads/initiate", {
           method: "POST",
           headers: { "content-type": "application/json" },
@@ -48,7 +54,7 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
             uploadToken: state.uploadToken,
             kind,
             name: file.name,
-            mimeType: file.type,
+            mimeType,
             byteSize: file.size,
           }),
         });
@@ -68,7 +74,7 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
           const chunkResponse = await fetch("/api/story-uploads/" + encodeURIComponent(startPayload.uploadId), {
             method: "PUT",
             headers: {
-              "content-type": file.type,
+              "content-type": mimeType,
               "content-range": "bytes " + offset + "-" + (end - 1) + "/" + file.size,
               "x-upload-token": state.uploadToken,
             },
@@ -107,10 +113,17 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
+    const messageFile = messageInput.current?.files?.[0];
+    const messageKind = messageFile ? getStoryMediaKind(messageFile) : null;
+    if (messageFile && !messageKind) {
+      setMessageFileError("Choose an M4A, MP3, WAV, OGG, WebM, MP4, or MOV file.");
+      return;
+    }
+    setMessageFileError("");
     const formData = new FormData(form);
     selectedFiles.current = [
-      ...(photoInput.current?.files?.[0] ? [{ kind: "photo" as const, file: photoInput.current.files[0] }] : []),
-      ...(videoInput.current?.files?.[0] ? [{ kind: "video" as const, file: videoInput.current.files[0] }] : []),
+      ...(photoInput.current?.files?.[0] ? [{ kind: "photo" as const, file: photoInput.current.files[0], mimeType: photoInput.current.files[0].type }] : []),
+      ...(messageFile && messageKind ? [{ kind: messageKind, file: messageFile, mimeType: messageFile.type || getStoryMediaMimeType(messageFile) }] : []),
     ];
     setHasSelectedMedia(selectedFiles.current.length > 0);
     completedKinds.current.clear();
@@ -121,7 +134,7 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
     // Keep large media out of the Server Action request. The app proxies
     // bounded resumable chunks to Drive after it creates the draft record.
     formData.delete("photoFile");
-    formData.delete("videoFile");
+    formData.delete("messageFile");
     startTransition(() => formAction(formData));
   }
 
@@ -184,7 +197,7 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
         </label>
         <label className="block text-sm font-semibold sm:col-span-2">
           Your LKC journey <span className="text-[var(--saffron)]">*</span>
-          <textarea className={fieldClass + " min-h-48 resize-y leading-7"} maxLength={10000} name="journey" placeholder="What do you remember most about LKC? What has your journey been since graduation?" required />
+          <textarea className={fieldClass + " min-h-48 resize-y leading-7"} maxLength={10000} name="journey" placeholder="What do you remember most about LKC? What has your journey been since graduation?" ref={journeyInput} required />
           <span className="mt-2 block text-xs font-normal leading-5 text-[var(--muted)]">Up to 10,000 characters. You can include your studies, mentors, memories, career, and what LKC means to you.</span>
         </label>
         {mediaUploadsReady ? (
@@ -195,33 +208,44 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
               <span className="mt-2 block text-xs font-normal leading-5 text-[var(--muted)]">JPG, PNG, or WebP · maximum 15 MB</span>
             </label>
             <label className="block text-sm font-semibold sm:col-span-2">
-              Video message (optional)
-              <input accept="video/mp4,video/quicktime,video/webm" className={fieldClass} name="videoFile" ref={videoInput} type="file" />
-              <span className="mt-2 block text-xs font-normal leading-5 text-[var(--muted)]">MP4, MOV, or WebM · maximum 200 MB</span>
+              Voice or video message (optional)
+              <input accept="audio/aac,audio/mp4,audio/mpeg,audio/ogg,audio/wav,audio/webm,video/mp4,video/quicktime,video/webm,.aac,.m4a,.mp3,.ogg,.wav,.mp4,.mov,.webm" className={fieldClass} name="messageFile" onChange={(event) => { setHasSelectedMessage(Boolean(event.currentTarget.files?.length)); setMessageFileError(""); }} ref={messageInput} type="file" />
+              <span className="mt-2 block text-xs font-normal leading-5 text-[var(--muted)]">Audio: M4A, MP3, WAV, OGG, or WebM · video: MP4, MOV, or WebM · maximum 200 MB</span>
+              {messageFileError ? <span className="mt-2 block text-xs font-semibold text-red-700" role="alert">{messageFileError}</span> : null}
             </label>
+            {hasSelectedMessage ? (
+              <div className="sm:col-span-2">
+                <OnDeviceTranscription mediaInputRef={messageInput} onBusyChange={setIsTranscribing} onTranscript={(text) => {
+                  const field = journeyInput.current;
+                  if (!field) return;
+                  field.value = [field.value.trim(), text].filter(Boolean).join("\n\n").slice(0, 10000);
+                  field.dispatchEvent(new Event("input", { bubbles: true }));
+                }} />
+              </div>
+            ) : null}
           </>
         ) : (
-          <p className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950 sm:col-span-2">Photo and video uploads will appear here after LKC completes the secure Drive connection. You can submit your written story now.</p>
+          <p className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950 sm:col-span-2">Photo and voice or video uploads will appear here after LKC completes the secure Drive connection. You can submit your written story now.</p>
         )}
       </div>
 
       <label className="mt-6 flex items-start gap-3 rounded-2xl bg-[var(--blue-wash)] p-4 text-sm leading-6 text-[var(--ink)]">
         <input className="mt-1 size-4 shrink-0 accent-[var(--blue)]" name="submissionConsent" required type="checkbox" value="yes" />
-        <span>I confirm these details and media are mine to share with Lyallpur Khalsa College for review.</span>
+        <span>I confirm these details and media, including any voice or video recording, are mine to share with Lyallpur Khalsa College for review.</span>
       </label>
       <label className="mt-3 flex items-start gap-3 rounded-2xl bg-[var(--blue-wash)] p-4 text-sm leading-6 text-[var(--ink)]">
         <input className="mt-1 size-4 shrink-0 accent-[var(--blue)]" name="publicationConsent" required type="checkbox" value="yes" />
-        <span>I consent to LKC publishing my story, profile photo, and video on the public alumni website after the college reviews and approves them.</span>
+        <span>I consent to LKC publishing my story, profile photo, and any voice or video recording on the public alumni website after the college reviews and approves them.</span>
       </label>
 
       <div aria-hidden="true" className="sr-only">
         <label>Leave this field empty<input autoComplete="off" name="website" tabIndex={-1} /></label>
       </div>
 
-      <button className="mt-7 inline-flex w-full items-center justify-center rounded-full bg-[var(--blue)] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[var(--blue-deep)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto" disabled={isPending} type="submit">
-        {isPending ? "Saving your story…" : "Submit story for review"}
+      <button className="mt-7 inline-flex w-full items-center justify-center rounded-full bg-[var(--blue)] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[var(--blue-deep)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto" disabled={isPending || isTranscribing} type="submit">
+        {isPending ? "Saving your story…" : isTranscribing ? "Transcription in progress…" : "Submit story for review"}
       </button>
-      <p className="mt-4 text-xs leading-5 text-[var(--muted)]">Submissions begin as private drafts. {mediaUploadsReady ? "Any selected photo or video uploads directly to the restricted LKC Alumni Pending folder." : "Written stories can be submitted while media uploads are being configured."}</p>
+      <p className="mt-4 text-xs leading-5 text-[var(--muted)]">Submissions begin as private drafts. {mediaUploadsReady ? "Any selected photo or voice or video message uploads directly to the restricted LKC Alumni Pending folder." : "Written stories can be submitted while media uploads are being configured."}</p>
     </form>
   );
 }

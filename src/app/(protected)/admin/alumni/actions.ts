@@ -7,6 +7,7 @@ import { db } from "@/db";
 import { alumni, alumniMedia } from "@/db/schema";
 import { isAlumniPhotoUrl, isAlumniStatus, isConsentStatus, makeAlumniSlug } from "@/lib/alumni-validation";
 import { getDriveFolderId, moveDriveFile, restoreDriveFileParents, restoreDriveFileVisibility, setDriveFilePublic, type DriveVisibilityChange } from "@/lib/google-drive";
+import { isPrimaryAdminAccount } from "@/lib/admin-ownership";
 import { requireAdmin, requirePrimaryAdmin } from "@/lib/require-admin";
 
 type MediaInput = { type: "video" | "audio"; url: string };
@@ -219,7 +220,8 @@ export async function createAlumni(_previous: AlumniSaveState, formData: FormDat
 }
 
 export async function updateAlumni(id: string, _previous: AlumniSaveState, formData: FormData): Promise<AlumniSaveState> {
-  await requirePrimaryAdmin();
+  const admin = await requireAdmin();
+  const isPrimaryAdmin = await isPrimaryAdminAccount(admin.id);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
 
   let values: ReturnType<typeof readAlumniForm>;
@@ -228,8 +230,14 @@ export async function updateAlumni(id: string, _previous: AlumniSaveState, formD
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Check the profile fields and try again." };
   }
-  const [existing] = await db.select({ id: alumni.id, photoUrl: alumni.photoUrl, photoDriveFileId: alumni.photoDriveFileId, submissionTokenExpiresAt: alumni.submissionTokenExpiresAt, publicationConsentGiven: alumni.publicationConsentGiven }).from(alumni).where(eq(alumni.id, id)).limit(1);
+  const [existing] = await db.select({ id: alumni.id, status: alumni.status, photoUrl: alumni.photoUrl, photoDriveFileId: alumni.photoDriveFileId, submissionTokenExpiresAt: alumni.submissionTokenExpiresAt, publicationConsentGiven: alumni.publicationConsentGiven }).from(alumni).where(eq(alumni.id, id)).limit(1);
   if (!existing) notFound();
+  if (!isPrimaryAdmin && existing.status === "archived") {
+    return { error: "Secondary administrators can edit draft and published records; only the primary administrator can edit archived records." };
+  }
+  if (!isPrimaryAdmin && values.status === "archived") {
+    return { error: "Secondary administrators can keep a draft or publish it; only the primary administrator can archive records." };
+  }
   if (existing.submissionTokenExpiresAt && values.consentStatus === "granted" && !existing.publicationConsentGiven) {
     return { error: "This alumnus has not consented to public website publication. Obtain their consent before granting publication." };
   }
@@ -257,7 +265,7 @@ export async function updateAlumni(id: string, _previous: AlumniSaveState, formD
         if (item.googleDriveFileId) {
           const remainsOnRecord = values.media.some((mediaItem) => mediaItem.url === item.mediaUrl);
           const publishMedia = publicStatus && remainsOnRecord;
-          const target = publishMedia ? (item.mediaType === "video" ? videoTarget : photoTarget) : pendingFolder;
+          const target = publishMedia ? (item.mediaType === "audio" || item.mediaType === "video" ? videoTarget : photoTarget) : pendingFolder;
           const parents = await moveDriveFile(item.googleDriveFileId, target);
           if (parents) movedFiles.push({ id: item.googleDriveFileId, parents });
           const visibility = await setDriveFilePublic(item.googleDriveFileId, publishMedia);

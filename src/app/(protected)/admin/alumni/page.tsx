@@ -23,11 +23,11 @@ export default async function AlumniRecordsPage({
   const params = await searchParams;
   const selectedStatus: StatusFilter = isStatusFilter(params.status) ? params.status : "all";
   const query = params.q?.trim() ?? "";
+  const admin = await requireAdmin();
   const records = await getAlumniRecords({
     query,
     status: selectedStatus === "all" ? "all" : isAlumniStatus(selectedStatus) ? selectedStatus : "all",
   });
-  const admin = await requireAdmin();
   const canDelete = await isPrimaryAdminAccount(admin.id);
 
   return (
@@ -68,7 +68,7 @@ export default async function AlumniRecordsPage({
           <p className="text-sm font-semibold">{records.length === 250 ? "250+" : records.length} record{records.length === 1 ? "" : "s"}</p>
           <p className="text-xs text-[var(--muted)]">Showing up to 250 at a time</p>
         </div>
-        {records.length ? <AdminAlumniRecordsTable canDelete={canDelete} records={records} /> : (
+        {records.length ? <AdminAlumniRecordsTable canDelete={canDelete} canEditRecords={!canDelete} records={records} /> : (
           <div className="px-6 py-16 text-center">
             <p className="font-serif text-2xl">No alumni records found</p>
             <p className="mt-2 text-sm text-[var(--muted)]">Try a different search, import your spreadsheet, or add the first record.</p>

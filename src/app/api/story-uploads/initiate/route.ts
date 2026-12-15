@@ -7,9 +7,10 @@ import { createDriveResumableUpload, createOpaqueUploadId, decryptDriveSecret, e
 
 export const runtime = "nodejs";
 const MAX_PHOTO_SIZE = 15 * 1024 * 1024;
-const MAX_VIDEO_SIZE = 200 * 1024 * 1024;
+const MAX_MESSAGE_SIZE = 200 * 1024 * 1024;
 const photoTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 const videoTypes = new Set(["video/mp4", "video/quicktime", "video/webm"]);
+const audioTypes = new Set(["audio/aac", "audio/mp4", "audio/m4a", "audio/mpeg", "audio/ogg", "audio/wav", "audio/x-wav", "audio/webm"]);
 
 function tokenMatches(token: string, expected: string | null) {
   if (!expected) return false;
@@ -27,11 +28,12 @@ export async function POST(request: NextRequest) {
     if (!submissionId || !/^[0-9a-f-]{36}$/i.test(submissionId) || !uploadToken || uploadToken.length > 100 || !name) {
       return NextResponse.json({ error: "Upload request is incomplete." }, { status: 400 });
     }
-    if (kind !== "photo" && kind !== "video") return NextResponse.json({ error: "Choose a photo or video file." }, { status: 400 });
-    const supported = kind === "photo" ? photoTypes : videoTypes;
-    const maxSize = kind === "photo" ? MAX_PHOTO_SIZE : MAX_VIDEO_SIZE;
+    if (kind !== "photo" && kind !== "audio" && kind !== "video") return NextResponse.json({ error: "Choose a photo, audio, or video file." }, { status: 400 });
+    const supported = kind === "photo" ? photoTypes : kind === "audio" ? audioTypes : videoTypes;
+    const maxSize = kind === "photo" ? MAX_PHOTO_SIZE : MAX_MESSAGE_SIZE;
     if (!mimeType || !supported.has(mimeType) || !Number.isSafeInteger(byteSize) || !byteSize || byteSize > maxSize) {
-      return NextResponse.json({ error: kind === "photo" ? "Use a JPG, PNG, or WebP photo up to 15 MB." : "Use an MP4, MOV, or WebM video up to 200 MB." }, { status: 400 });
+      const message = kind === "photo" ? "Use a JPG, PNG, or WebP photo up to 15 MB." : kind === "audio" ? "Use an M4A, MP3, WAV, OGG, or WebM audio file up to 200 MB." : "Use an MP4, MOV, or WebM video up to 200 MB.";
+      return NextResponse.json({ error: message }, { status: 400 });
     }
 
     const [record] = await db.select({

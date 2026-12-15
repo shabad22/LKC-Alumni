@@ -65,7 +65,7 @@ export async function PUT(request: NextRequest, context: { params: Promise<{ upl
       } else {
         await tx.insert(alumniMedia).values({
           alumniId: upload.alumniId,
-          mediaType: "video",
+          mediaType: upload.kind === "audio" ? "audio" : "video",
           title: upload.fileName,
           mediaUrl,
           googleDriveFileId: file.id!,

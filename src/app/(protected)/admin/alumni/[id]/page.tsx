@@ -1,19 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { AlumniEditor } from "@/components/alumni-editor";
 import { updateAlumni } from "@/app/(protected)/admin/alumni/actions";
 import { getAlumniRecord } from "@/lib/alumni-data";
-import { requirePrimaryAdmin } from "@/lib/require-admin";
+import { isPrimaryAdminAccount } from "@/lib/admin-ownership";
+import { requireAdmin } from "@/lib/require-admin";
 
 export const metadata: Metadata = { title: "Edit alumni record" };
 
 export default async function EditAlumniPage({ params }: { params: Promise<{ id: string }> }) {
-  await requirePrimaryAdmin();
+  const admin = await requireAdmin();
+  const isPrimaryAdmin = await isPrimaryAdminAccount(admin.id);
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const record = await getAlumniRecord(id);
   if (!record) notFound();
+  if (!isPrimaryAdmin && record.status === "archived") redirect("/admin/alumni");
 
   return (
     <div>

@@ -13,7 +13,7 @@ function statusStyle(status: AdminAlumniRecord["status"]) {
   return "bg-amber-100 text-amber-900";
 }
 
-export function AdminAlumniRecordsTable({ records, canDelete }: { records: AdminAlumniRecord[]; canDelete: boolean }) {
+export function AdminAlumniRecordsTable({ records, canDelete, canEditRecords }: { records: AdminAlumniRecord[]; canDelete: boolean; canEditRecords: boolean }) {
   const [selected, setSelected] = useState<string[]>([]);
   const [state, action, pending] = useActionState(deleteSelectedAlumni, emptyState);
   const allSelected = records.length > 0 && records.every((record) => selected.includes(record.id));
@@ -75,7 +75,7 @@ export function AdminAlumniRecordsTable({ records, canDelete }: { records: Admin
                 <td className="px-5 py-4">{record.currentDesignation || "Not added"}</td>
                 <td className="px-5 py-4 text-xs capitalize">{record.consentStatus}</td>
                 <td className="px-5 py-4"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${statusStyle(record.status)}`}>{record.status}</span></td>
-                <td className="px-5 py-4 text-right">{canDelete ? <Link className="font-semibold text-[var(--maroon)] hover:underline" href={`/admin/alumni/${record.id}`}>Edit</Link> : <span className="text-xs text-[var(--muted)]">Owner only</span>}</td>
+                <td className="px-5 py-4 text-right">{canDelete || (canEditRecords && record.status !== "archived") ? <Link className="font-semibold text-[var(--maroon)] hover:underline" href={`/admin/alumni/${record.id}`}>Edit</Link> : <span className="text-xs text-[var(--muted)]">Primary admin only</span>}</td>
               </tr>
             ))}
           </tbody>
