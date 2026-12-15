@@ -4,6 +4,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { alumni, alumniMedia, googleDriveUpload } from "@/db/schema";
 import { decryptDriveSecret, getGoogleAccessToken, hashUploadToken } from "@/lib/google-drive";
+import { isPrimaryAdminAccount } from "@/lib/admin-ownership";
+import { requireAdmin } from "@/lib/require-admin";
 
 export const runtime = "nodejs";
 const CHUNK_LIMIT = 4 * 1024 * 1024;
@@ -24,8 +26,17 @@ export async function PUT(request: NextRequest, context: { params: Promise<{ upl
 
     const [upload] = await db.select().from(googleDriveUpload).where(eq(googleDriveUpload.id, uploadId)).limit(1);
     if (!upload || upload.status !== "uploading" || upload.expiresAt <= new Date()) return NextResponse.json({ error: "The upload session is no longer available." }, { status: 404 });
-    const [record] = await db.select({ submissionTokenHash: alumni.submissionTokenHash, submissionTokenExpiresAt: alumni.submissionTokenExpiresAt, status: alumni.status, consentStatus: alumni.consentStatus }).from(alumni).where(eq(alumni.id, upload.alumniId)).limit(1);
-    if (!record || record.status !== "draft" || record.consentStatus !== "pending" || !record.submissionTokenExpiresAt || record.submissionTokenExpiresAt <= new Date() || !tokenMatches(token, record.submissionTokenHash)) {
+    const [record] = await db.select({ sourceLabel: alumni.sourceLabel, submissionTokenHash: alumni.submissionTokenHash, submissionTokenExpiresAt: alumni.submissionTokenExpiresAt, status: alumni.status, consentStatus: alumni.consentStatus }).from(alumni).where(eq(alumni.id, upload.alumniId)).limit(1);
+    const isAdminUpload = token === "admin-session-upload";
+    const isPublicSubmission = record?.sourceLabel === "Public alumni submission" && !isAdminUpload;
+    let authorized = Boolean(record);
+    if (record && isPublicSubmission) {
+      authorized = record.status === "draft" && record.consentStatus === "pending" && Boolean(record.submissionTokenExpiresAt && record.submissionTokenExpiresAt > new Date() && tokenMatches(token, record.submissionTokenHash));
+    } else if (record) {
+      const admin = await requireAdmin();
+      authorized = record.status !== "archived" || await isPrimaryAdminAccount(admin.id);
+    }
+    if (!authorized) {
       return NextResponse.json({ error: "You are not authorized to continue this upload." }, { status: 403 });
     }
 

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { AdminMemoryPhotoUploader } from "@/components/admin-memory-photo-uploader";
 import type { alumni, alumniMedia } from "@/db/schema";
 import type { AlumniSaveState } from "@/app/(protected)/admin/alumni/actions";
 
@@ -78,6 +79,8 @@ export function AlumniEditor({
           </label>
         </div>
       </section>
+
+      <AdminMemoryPhotoUploader existingCount={record?.media.filter((item) => item.mediaType === "photo").length ?? 0} recordId={record?.id} />
 
       <section className="rounded-2xl border border-[var(--line)] bg-white p-6 sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--maroon)]">Video and voice links</p>
