@@ -81,7 +81,7 @@ async function extractMediaAudio(file: File, reportProgress: (percent: number) =
     await audioContext.resume();
     await metadataReady;
     if (media.duration > MAX_TRANSCRIPTION_SECONDS) {
-      throw new Error("In-browser transcription currently supports recordings up to 10 minutes. The media file itself can still be uploaded.");
+      throw new Error("Transcription in your browser supports recordings up to 10 minutes. You can still upload the media file.");
     }
     await objectUrlReady;
     const playbackEnded = new Promise<void>((resolve, reject) => {
@@ -199,7 +199,7 @@ export function OnDeviceTranscription({
       </div>
       {busy ? <div aria-label="Transcription progress" className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--blue-wash)]"><div className="h-full rounded-full bg-[var(--blue)] transition-all" style={{ width: `${Math.max(5, progress)}%` }} /></div> : null}
       <p aria-live="polite" className={`mt-3 text-xs leading-5 ${status === "error" ? "text-amber-900" : "text-[var(--muted)]"}`} role={status === "error" ? "status" : undefined}>
-        {message || "Free browser-only transcription. Audio stays on this device; only the speech model is downloaded. Review the transcript before submitting."}
+        {message || "Free transcription in your browser. Audio stays on this device. Only the speech model is downloaded. Review the transcript before submitting."}
       </p>
     </div>
   );

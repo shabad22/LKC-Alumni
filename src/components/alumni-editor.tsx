@@ -37,7 +37,7 @@ export function AlumniEditor({
           </label>
           <label className="block text-sm font-medium">
             Study period at LKC
-            <input className="mt-2 w-full rounded-xl border border-[var(--line)] px-4 py-3 outline-none focus:border-[var(--maroon)]" defaultValue={record?.batchLabel ?? ""} maxLength={80} name="batchLabel" placeholder="e.g. 1998–2001 or 1998" />
+            <input className="mt-2 w-full rounded-xl border border-[var(--line)] px-4 py-3 outline-none focus:border-[var(--maroon)]" defaultValue={record?.batchLabel ?? ""} maxLength={80} name="batchLabel" placeholder="e.g. 1998 to 2001 or 1998" />
           </label>
           <label className="block text-sm font-medium">
             Current designation
@@ -102,7 +102,7 @@ export function AlumniEditor({
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--maroon)]">Review and publish</p>
         {record?.submissionTokenExpiresAt ? (
           <p className={`mt-4 rounded-xl border p-4 text-sm leading-6 ${record.publicationConsentGiven ? "border-emerald-200 bg-emerald-50 text-emerald-950" : "border-amber-200 bg-amber-50 text-amber-950"}`}>
-            Alumni public-site consent: <strong>{record.publicationConsentGiven ? "Confirmed on submission" : "Not confirmed"}</strong>. The record cannot be marked consent-granted for publication unless this confirmation is recorded.
+            Alumni website consent: <strong>{record.publicationConsentGiven ? "Confirmed on submission" : "Not confirmed"}</strong>. The record cannot be published until this confirmation is recorded.
           </p>
         ) : null}
         <div className="mt-6 grid gap-5 md:grid-cols-2">

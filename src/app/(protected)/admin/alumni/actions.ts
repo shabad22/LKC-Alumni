@@ -131,9 +131,11 @@ async function syncMedia(
   recordStatus: "draft" | "published" | "archived",
 ) {
   const current = await tx.select().from(alumniMedia).where(eq(alumniMedia.alumniId, alumniId));
+  const managed = current.filter((item) => item.mediaType !== "photo");
+  const memoryPhotos = current.filter((item) => item.mediaType === "photo");
   const wantedKeys = new Set(items.map((item) => `${item.type}:${item.url}`));
 
-  for (const item of current) {
+  for (const item of managed) {
     const key = `${item.mediaType}:${item.mediaUrl}`;
     if (!wantedKeys.has(key)) {
       await tx.delete(alumniMedia).where(eq(alumniMedia.id, item.id));
@@ -141,7 +143,7 @@ async function syncMedia(
   }
 
   for (const [index, item] of items.entries()) {
-    const existing = current.find((candidate) => candidate.mediaType === item.type && candidate.mediaUrl === item.url);
+    const existing = managed.find((candidate) => candidate.mediaType === item.type && candidate.mediaUrl === item.url);
     if (existing) {
       await tx.update(alumniMedia).set({
         caption: caption ?? existing.caption,
@@ -160,6 +162,10 @@ async function syncMedia(
         status: recordStatus,
       });
     }
+  }
+
+  for (const photo of memoryPhotos) {
+    await tx.update(alumniMedia).set({ status: recordStatus, updatedAt: new Date() }).where(eq(alumniMedia.id, photo.id));
   }
 }
 
@@ -263,7 +269,7 @@ export async function updateAlumni(id: string, _previous: AlumniSaveState, formD
       }
       for (const item of currentMedia) {
         if (item.googleDriveFileId) {
-          const remainsOnRecord = values.media.some((mediaItem) => mediaItem.url === item.mediaUrl);
+          const remainsOnRecord = item.mediaType === "photo" || values.media.some((mediaItem) => mediaItem.url === item.mediaUrl);
           const publishMedia = publicStatus && remainsOnRecord;
           const target = publishMedia ? (item.mediaType === "audio" || item.mediaType === "video" ? videoTarget : photoTarget) : pendingFolder;
           const parents = await moveDriveFile(item.googleDriveFileId, target);

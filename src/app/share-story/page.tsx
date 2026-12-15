@@ -43,7 +43,7 @@ export default async function ShareStoryPage() {
               ["01", "You submit", "Your story and optional media are saved privately for the college team."],
               ["02", "LKC reviews", "An administrator checks the story and any needed details."],
               ["03", "LKC confirms consent", "The college checks your publication consent before releasing the story."],
-              ["04", "Your story goes live", "Only an approved, consent-granted profile appears publicly."],
+              ["04", "Your story goes live", "Only an approved profile with your consent appears publicly."],
             ].map(([number, title, description]) => (
               <li className="flex gap-4" key={number}>
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--blue-wash)] font-mono text-xs font-bold text-[var(--blue)]">{number}</span>

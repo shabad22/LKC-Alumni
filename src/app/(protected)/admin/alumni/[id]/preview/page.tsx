@@ -22,6 +22,8 @@ export default async function AlumniPreviewPage({ params }: { params: Promise<{ 
   const record = await getAlumniRecord(id);
   if (!record) notFound();
   const photo = record.photoUrl ? driveImageUrl(record.photoUrl) : null;
+  const memoryPhotos = record.media.filter((item) => item.mediaType === "photo");
+  const voiceAndVideo = record.media.filter((item) => item.mediaType !== "photo");
 
   return (
     <div>
@@ -65,9 +67,9 @@ export default async function AlumniPreviewPage({ params }: { params: Promise<{ 
             </section>
             <section className="mt-10">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--maroon)]">Videos and voice notes</p>
-              {record.media.length ? (
+              {voiceAndVideo.length ? (
                 <div className="mt-5 space-y-6">
-                  {record.media.map((item) => {
+                  {voiceAndVideo.map((item) => {
                     const embedUrl = driveEmbedUrl(item.mediaUrl);
                     return (
                       <article className="overflow-hidden rounded-2xl border border-[var(--line)]" key={item.id}>
@@ -101,6 +103,22 @@ export default async function AlumniPreviewPage({ params }: { params: Promise<{ 
                 <p className="mt-4 text-sm text-[var(--muted)]">No media links have been added.</p>
               )}
             </section>
+            {memoryPhotos.length ? (
+              <section className="mt-10">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--maroon)]">College memories</p>
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                  {memoryPhotos.map((item, index) => {
+                    const imageUrl = driveImageUrl(item.mediaUrl);
+                    return (
+                      <a className="group overflow-hidden rounded-2xl border border-[var(--line)] bg-white" href={item.mediaUrl} key={item.id} rel="noreferrer" target="_blank">
+                        {imageUrl ? <div className="relative aspect-[4/3] bg-[var(--sand)]"><Image alt={`${record.name} college memory ${index + 1}`} className="object-cover" fill sizes="(max-width: 640px) 100vw, 50vw" src={imageUrl} unoptimized /></div> : null}
+                        <span className="block px-4 py-3 text-sm font-semibold text-[var(--maroon)] group-hover:underline">Open memory photo {index + 1} in Drive ↗</span>
+                      </a>
+                    );
+                  })}
+                </div>
+              </section>
+            ) : null}
           </div>
 
           <aside className="space-y-5">

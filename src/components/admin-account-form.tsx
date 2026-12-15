@@ -12,7 +12,7 @@ export function AdminAccountForm({ action }: { action: FormAction }) {
     <form action={formAction} className="space-y-5 rounded-2xl border border-[var(--line)] bg-white p-6 sm:p-8">
       <div>
         <h2 className="font-serif text-2xl">Create an administrator</h2>
-        <p className="mt-2 text-sm leading-6 text-[var(--muted)]">This account can sign in to the private admin panel. Public sign-up remains disabled.</p>
+        <p className="mt-2 text-sm leading-6 text-[var(--muted)]">This account can sign in to the private admin panel. Public account creation remains disabled.</p>
       </div>
       {state.error ? <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">{state.error}</p> : null}
       {state.message ? <p className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900" role="status">{state.message}</p> : null}

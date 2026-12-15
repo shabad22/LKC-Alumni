@@ -4,7 +4,7 @@ export const collegeHistory = [
     place: "Lyallpur · now Faisalabad, Pakistan",
     title: "A school takes root",
     description:
-      "Khalsa High School was founded in Lyallpur on land given for education. This is the beginning of the institution’s story—not the date the college first opened.",
+      "Khalsa High School was founded in Lyallpur on land given for education. This marks the beginning of the institution’s story, before the college opened.",
   },
   {
     year: "1924",

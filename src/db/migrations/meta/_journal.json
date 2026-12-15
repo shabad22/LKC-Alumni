@@ -57,6 +57,13 @@
       "when": 1797069225009,
       "tag": "0007_tan_zuras",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797343158191,
+      "tag": "0008_tiresome_medusa",
+      "breakpoints": true
     }
   ]
 }

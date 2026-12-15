@@ -96,6 +96,41 @@ export async function getPublishedAlumniRecord(slug: string) {
   return { ...record, media };
 }
 
+export async function getPublishedAlumniMemoryPhotos() {
+  try {
+    return await db
+      .select({
+        id: alumniMedia.id,
+        mediaUrl: alumniMedia.mediaUrl,
+        caption: alumniMedia.caption,
+        name: alumni.name,
+        slug: alumni.slug,
+        department: alumni.department,
+        batchLabel: alumni.batchLabel,
+      })
+      .from(alumniMedia)
+      .innerJoin(alumni, eq(alumniMedia.alumniId, alumni.id))
+      .where(and(
+        eq(alumniMedia.mediaType, "photo"),
+        eq(alumniMedia.status, "published"),
+        eq(alumni.status, "published"),
+        eq(alumni.consentStatus, "granted"),
+      ))
+      .orderBy(asc(alumni.department), asc(alumni.batchLabel), asc(alumni.name), asc(alumniMedia.displayOrder));
+  } catch (error) {
+    // Older databases may not yet include the additive `photo` enum migration.
+    // Keep the rest of the Alumni directory available until that migration runs.
+    if (hasPostgresErrorCode(error, "22P02")) return [];
+    throw error;
+  }
+}
+
+function hasPostgresErrorCode(error: unknown, code: string): boolean {
+  if (!error || typeof error !== "object") return false;
+  const candidate = error as { code?: unknown; cause?: unknown };
+  return candidate.code === code || hasPostgresErrorCode(candidate.cause, code);
+}
+
 export async function getAlumniRecord(id: string) {
   const [record] = await db.select().from(alumni).where(eq(alumni.id, id)).limit(1);
   if (!record) return null;

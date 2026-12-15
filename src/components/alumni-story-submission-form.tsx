@@ -4,16 +4,20 @@ import { startTransition, useActionState, useCallback, useEffect, useRef, useSta
 import type { FormEvent } from "react";
 import type { AlumniStorySubmissionState } from "@/app/share-story/actions";
 import { OnDeviceTranscription } from "@/components/on-device-transcription";
-import { getStoryMediaKind, getStoryMediaMimeType } from "@/lib/story-media";
+import { getStoryMediaKind, getStoryMediaMimeType, getStoryPhotoMimeType } from "@/lib/story-media";
 
 type FormAction = (previous: AlumniStorySubmissionState, formData: FormData) => Promise<AlumniStorySubmissionState>;
-type UploadFile = { kind: "photo" | "audio" | "video"; file: File; mimeType: string };
+type MemoryPhotoKind = "memory-photo-1" | "memory-photo-2" | "memory-photo-3" | "memory-photo-4" | "memory-photo-5";
+type UploadFile = { kind: "photo" | "audio" | "video" | MemoryPhotoKind; file: File; mimeType: string };
+const memoryPhotoKinds: MemoryPhotoKind[] = ["memory-photo-1", "memory-photo-2", "memory-photo-3", "memory-photo-4", "memory-photo-5"];
+const MAX_MEMORY_PHOTO_SIZE = 15 * 1024 * 1024;
 
 const fieldClass = "mt-2 w-full rounded-xl border border-[var(--line)] bg-white px-4 py-3 text-sm outline-none transition placeholder:text-[var(--muted)]/70 focus:border-[var(--blue)] focus:ring-2 focus:ring-[var(--blue)]/10";
 
 export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { action: FormAction; mediaUploadsReady: boolean }) {
   const [state, formAction, isPending] = useActionState(action, {});
   const photoInput = useRef<HTMLInputElement>(null);
+  const memoryPhotosInput = useRef<HTMLInputElement>(null);
   const messageInput = useRef<HTMLInputElement>(null);
   const journeyInput = useRef<HTMLTextAreaElement>(null);
   const selectedFiles = useRef<UploadFile[]>([]);
@@ -25,6 +29,7 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
   const [hasSelectedMedia, setHasSelectedMedia] = useState(false);
   const [hasSelectedMessage, setHasSelectedMessage] = useState(false);
   const [messageFileError, setMessageFileError] = useState("");
+  const [memoryPhotoError, setMemoryPhotoError] = useState("");
   const [isTranscribing, setIsTranscribing] = useState(false);
 
   const uploadFiles = useCallback(async () => {
@@ -114,15 +119,27 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
     event.preventDefault();
     const form = event.currentTarget;
     const messageFile = messageInput.current?.files?.[0];
+    const memoryPhotos = Array.from(memoryPhotosInput.current?.files ?? []);
     const messageKind = messageFile ? getStoryMediaKind(messageFile) : null;
     if (messageFile && !messageKind) {
       setMessageFileError("Choose an M4A, MP3, WAV, OGG, WebM, MP4, or MOV file.");
       return;
     }
     setMessageFileError("");
+    if (memoryPhotos.length > 5) {
+      setMemoryPhotoError("Choose no more than five college memory photos.");
+      return;
+    }
+    const invalidPhoto = memoryPhotos.find((file) => !getStoryPhotoMimeType(file) || file.size > MAX_MEMORY_PHOTO_SIZE);
+    if (invalidPhoto) {
+      setMemoryPhotoError("Each memory photo must be JPG, PNG, or WebP and no larger than 15 MB.");
+      return;
+    }
+    setMemoryPhotoError("");
     const formData = new FormData(form);
     selectedFiles.current = [
-      ...(photoInput.current?.files?.[0] ? [{ kind: "photo" as const, file: photoInput.current.files[0], mimeType: photoInput.current.files[0].type }] : []),
+      ...(photoInput.current?.files?.[0] ? [{ kind: "photo" as const, file: photoInput.current.files[0], mimeType: getStoryPhotoMimeType(photoInput.current.files[0]) }] : []),
+      ...memoryPhotos.map((file, index) => ({ kind: memoryPhotoKinds[index]!, file, mimeType: getStoryPhotoMimeType(file) })),
       ...(messageFile && messageKind ? [{ kind: messageKind, file: messageFile, mimeType: messageFile.type || getStoryMediaMimeType(messageFile) }] : []),
     ];
     setHasSelectedMedia(selectedFiles.current.length > 0);
@@ -134,6 +151,7 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
     // Keep large media out of the Server Action request. The app proxies
     // bounded resumable chunks to Drive after it creates the draft record.
     formData.delete("photoFile");
+    formData.delete("memoryPhotos");
     formData.delete("messageFile");
     startTransition(() => formAction(formData));
   }
@@ -167,7 +185,7 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
         </label>
         <label className="block text-sm font-semibold">
           Study period at LKC <span className="text-[var(--saffron)]">*</span>
-          <input className={fieldClass} maxLength={80} name="batchLabel" placeholder="Years you studied at LKC, e.g. 1998–2001" required />
+          <input className={fieldClass} maxLength={80} name="batchLabel" placeholder="Years you studied at LKC, e.g. 1998 to 2001" required />
         </label>
         <label className="block text-sm font-semibold">
           Department
@@ -208,6 +226,12 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
               <span className="mt-2 block text-xs font-normal leading-5 text-[var(--muted)]">JPG, PNG, or WebP · maximum 15 MB</span>
             </label>
             <label className="block text-sm font-semibold sm:col-span-2">
+              College memories (optional, up to 5 photos)
+              <input accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" className={fieldClass} multiple name="memoryPhotos" onChange={() => setMemoryPhotoError("")} ref={memoryPhotosInput} type="file" />
+              <span className="mt-2 block text-xs font-normal leading-5 text-[var(--muted)]">Share photos from your time at LKC. JPG, PNG, or WebP · maximum 15 MB each. They stay private until the college approves and publishes your story.</span>
+              {memoryPhotoError ? <span className="mt-2 block text-xs font-semibold text-red-700" role="alert">{memoryPhotoError}</span> : null}
+            </label>
+            <label className="block text-sm font-semibold sm:col-span-2">
               Voice or video message (optional)
               <input accept="audio/aac,audio/mp4,audio/mpeg,audio/ogg,audio/wav,audio/webm,video/mp4,video/quicktime,video/webm,.aac,.m4a,.mp3,.ogg,.wav,.mp4,.mov,.webm" className={fieldClass} name="messageFile" onChange={(event) => { setHasSelectedMessage(Boolean(event.currentTarget.files?.length)); setMessageFileError(""); }} ref={messageInput} type="file" />
               <span className="mt-2 block text-xs font-normal leading-5 text-[var(--muted)]">Audio: M4A, MP3, WAV, OGG, or WebM · video: MP4, MOV, or WebM · maximum 200 MB</span>
@@ -231,11 +255,11 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
 
       <label className="mt-6 flex items-start gap-3 rounded-2xl bg-[var(--blue-wash)] p-4 text-sm leading-6 text-[var(--ink)]">
         <input className="mt-1 size-4 shrink-0 accent-[var(--blue)]" name="submissionConsent" required type="checkbox" value="yes" />
-        <span>I confirm these details and media, including any voice or video recording, are mine to share with Lyallpur Khalsa College for review.</span>
+        <span>I confirm these details and media, including my profile photo, college memory photos, and any voice or video recording, are mine to share with Lyallpur Khalsa College for review.</span>
       </label>
       <label className="mt-3 flex items-start gap-3 rounded-2xl bg-[var(--blue-wash)] p-4 text-sm leading-6 text-[var(--ink)]">
         <input className="mt-1 size-4 shrink-0 accent-[var(--blue)]" name="publicationConsent" required type="checkbox" value="yes" />
-        <span>I consent to LKC publishing my story, profile photo, and any voice or video recording on the public alumni website after the college reviews and approves them.</span>
+        <span>I consent to LKC publishing my story, profile photo, college memory photos, and any voice or video recording on the public alumni website after the college reviews and approves them.</span>
       </label>
 
       <div aria-hidden="true" className="sr-only">
@@ -245,7 +269,7 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
       <button className="mt-7 inline-flex w-full items-center justify-center rounded-full bg-[var(--blue)] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[var(--blue-deep)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto" disabled={isPending || isTranscribing} type="submit">
         {isPending ? "Saving your story…" : isTranscribing ? "Transcription in progress…" : "Submit story for review"}
       </button>
-      <p className="mt-4 text-xs leading-5 text-[var(--muted)]">Submissions begin as private drafts. {mediaUploadsReady ? "Any selected photo or voice or video message uploads directly to the restricted LKC Alumni Pending folder." : "Written stories can be submitted while media uploads are being configured."}</p>
+      <p className="mt-4 text-xs leading-5 text-[var(--muted)]">Submissions begin as private drafts. {mediaUploadsReady ? "Selected profile and memory photos, plus any voice or video message, upload directly to the restricted LKC Alumni Pending folder." : "Written stories can be submitted while media uploads are being configured."}</p>
     </form>
   );
 }

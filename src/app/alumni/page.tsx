@@ -1,33 +1,33 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { PublicAlumniCard } from "@/components/public-alumni-card";
+import { AlumniDirectoryExplorer } from "@/components/alumni-directory-explorer";
 import { PublicHeader } from "@/components/public-header";
-import { getPublishedAlumniRecords } from "@/lib/alumni-data";
+import { getPublishedAlumniMemoryPhotos, getPublishedAlumniRecords } from "@/lib/alumni-data";
 
 export const metadata: Metadata = { title: "Alumni community" };
 
-export default async function AlumniDirectoryPage() {
+type SearchParams = Promise<{ view?: string | string[]; department?: string | string[]; batch?: string | string[] }>;
+
+function firstValue(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export default async function AlumniDirectoryPage({ searchParams }: { searchParams: SearchParams }) {
   await connection();
-  const alumni = await getPublishedAlumniRecords(250);
+  const [records, memories, query] = await Promise.all([
+    getPublishedAlumniRecords(250),
+    getPublishedAlumniMemoryPhotos(),
+    searchParams,
+  ]);
 
   return (
-    <main className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
+    <>
       <PublicHeader />
-      <section className="mx-auto max-w-7xl px-6 py-14 sm:px-10 sm:py-20">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--maroon)]">One college. Many journeys.</p>
-        <h1 className="mt-4 max-w-3xl font-serif text-5xl leading-tight sm:text-6xl">The LKC alumni community</h1>
-        <p className="mt-5 max-w-2xl text-base leading-7 text-[var(--muted)]">Discover the people, careers, and stories that connect Lyallpur Khalsa College graduates.</p>
-        {alumni.length ? (
-          <div className="mt-11 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {alumni.map((alumnus) => <PublicAlumniCard alumnus={alumnus} key={alumnus.id} />)}
-          </div>
-        ) : (
-          <div className="mt-10 rounded-3xl border border-[var(--line)] bg-white p-8">
-            <h2 className="font-serif text-2xl">No alumni profiles are published yet.</h2>
-            <p className="mt-3 text-sm leading-6 text-[var(--muted)]">The administrator can publish a profile once the alumnus has given consent.</p>
-          </div>
-        )}
-      </section>
-    </main>
+      <AlumniDirectoryExplorer
+        memories={memories}
+        params={{ view: firstValue(query.view), department: firstValue(query.department), batch: firstValue(query.batch) }}
+        records={records}
+      />
+    </>
   );
 }

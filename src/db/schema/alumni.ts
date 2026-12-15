@@ -23,7 +23,7 @@ export const consentStatus = pgEnum("consent_status", [
   "declined",
 ]);
 
-export const mediaType = pgEnum("media_type", ["video", "audio", "link"]);
+export const mediaType = pgEnum("media_type", ["video", "audio", "link", "photo"]);
 
 export const alumni = pgTable(
   "alumni",

@@ -22,6 +22,8 @@ export default async function AlumniProfilePage({ params }: AlumniProfilePagePro
 
   const photo = record.photoUrl ? driveImageUrl(record.photoUrl) : null;
   const journeyParagraphs = record.journey?.split(/\n\s*\n/).filter(Boolean) ?? [];
+  const memoryPhotos = record.media.filter((item) => item.mediaType === "photo");
+  const voiceAndVideo = record.media.filter((item) => item.mediaType !== "photo");
 
   return (
     <main className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
@@ -62,12 +64,30 @@ export default async function AlumniProfilePage({ params }: AlumniProfilePagePro
           </section>
         ) : null}
 
-        {record.media.length ? (
+        {memoryPhotos.length ? (
+          <section className="mt-14">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--maroon)]">College memories</p>
+            <h2 className="mt-3 font-serif text-3xl">Moments from LKC</h2>
+            <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {memoryPhotos.map((item, index) => {
+                const imageUrl = driveImageUrl(item.mediaUrl);
+                return imageUrl ? (
+                  <a className="group relative block aspect-[4/3] overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--sand)]" href={item.mediaUrl} key={item.id} rel="noreferrer" target="_blank">
+                    <Image alt={`${record.name} college memory ${index + 1}`} className="object-cover transition duration-500 group-hover:scale-[1.03]" fill loading="lazy" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" src={imageUrl} unoptimized />
+                    <span className="absolute bottom-3 right-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[var(--ink)]">Open photo ↗</span>
+                  </a>
+                ) : null;
+              })}
+            </div>
+          </section>
+        ) : null}
+
+        {voiceAndVideo.length ? (
           <section className="mt-14">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--maroon)]">In their own words</p>
             <h2 className="mt-3 font-serif text-3xl">Watch and listen</h2>
             <div className="mt-7 grid gap-6 md:grid-cols-2">
-              {record.media.map((item) => {
+              {voiceAndVideo.map((item) => {
                 const embedUrl = driveEmbedUrl(item.mediaUrl);
                 return (
                   <article className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white" key={item.id}>

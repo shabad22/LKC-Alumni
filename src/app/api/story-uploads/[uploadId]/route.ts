@@ -62,6 +62,16 @@ export async function PUT(request: NextRequest, context: { params: Promise<{ upl
       await tx.update(googleDriveUpload).set({ status: "complete", driveFileId: file.id!, webViewUrl: mediaUrl, updatedAt: new Date() }).where(eq(googleDriveUpload.id, upload.id));
       if (upload.kind === "photo") {
         await tx.update(alumni).set({ photoUrl: mediaUrl, photoDriveFileId: file.id!, updatedAt: new Date() }).where(eq(alumni.id, upload.alumniId));
+      } else if (upload.kind.startsWith("memory-photo-")) {
+        await tx.insert(alumniMedia).values({
+          alumniId: upload.alumniId,
+          mediaType: "photo",
+          title: `College memory ${upload.kind.slice("memory-photo-".length)}`,
+          mediaUrl,
+          googleDriveFileId: file.id!,
+          displayOrder: 10 + Number(upload.kind.slice("memory-photo-".length)),
+          status: "draft",
+        });
       } else {
         await tx.insert(alumniMedia).values({
           alumniId: upload.alumniId,

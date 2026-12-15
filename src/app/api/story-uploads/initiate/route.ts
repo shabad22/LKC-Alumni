@@ -28,11 +28,13 @@ export async function POST(request: NextRequest) {
     if (!submissionId || !/^[0-9a-f-]{36}$/i.test(submissionId) || !uploadToken || uploadToken.length > 100 || !name) {
       return NextResponse.json({ error: "Upload request is incomplete." }, { status: 400 });
     }
-    if (kind !== "photo" && kind !== "audio" && kind !== "video") return NextResponse.json({ error: "Choose a photo, audio, or video file." }, { status: 400 });
-    const supported = kind === "photo" ? photoTypes : kind === "audio" ? audioTypes : videoTypes;
-    const maxSize = kind === "photo" ? MAX_PHOTO_SIZE : MAX_MESSAGE_SIZE;
+    const isMemoryPhoto = typeof kind === "string" && /^memory-photo-[1-5]$/.test(kind);
+    if (kind !== "photo" && kind !== "audio" && kind !== "video" && !isMemoryPhoto) return NextResponse.json({ error: "Choose a profile photo, memory photo, audio, or video file." }, { status: 400 });
+    const isPhoto = kind === "photo" || isMemoryPhoto;
+    const supported = isPhoto ? photoTypes : kind === "audio" ? audioTypes : videoTypes;
+    const maxSize = isPhoto ? MAX_PHOTO_SIZE : MAX_MESSAGE_SIZE;
     if (!mimeType || !supported.has(mimeType) || !Number.isSafeInteger(byteSize) || !byteSize || byteSize > maxSize) {
-      const message = kind === "photo" ? "Use a JPG, PNG, or WebP photo up to 15 MB." : kind === "audio" ? "Use an M4A, MP3, WAV, OGG, or WebM audio file up to 200 MB." : "Use an MP4, MOV, or WebM video up to 200 MB.";
+      const message = isPhoto ? "Use a JPG, PNG, or WebP photo up to 15 MB each." : kind === "audio" ? "Use an M4A, MP3, WAV, OGG, or WebM audio file up to 200 MB." : "Use an MP4, MOV, or WebM video up to 200 MB.";
       return NextResponse.json({ error: message }, { status: 400 });
     }
 
