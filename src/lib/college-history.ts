@@ -4,14 +4,14 @@ export const collegeHistory = [
     place: "Lyallpur · now Faisalabad, Pakistan",
     title: "A school takes root",
     description:
-      "Khalsa High School was founded in Lyallpur on land given for education. This marks the beginning of the institution’s story, before the college opened.",
+      "Khalsa High School was founded in Lyallpur in 1908, with its foundation laid by Sant Atar Singh Ji Mastuana. Master Tara Singh served as its first headmaster.",
   },
   {
-    year: "1924",
+    year: "1926–1928",
     place: "Lyallpur",
-    title: "Khalsa College is established",
+    title: "The school grows into a college",
     description:
-      "The high school grew into Khalsa College, with S. P. Singh Gupta serving as its founding principal.",
+      "The school developed into Khalsa College during this period. S.B. Sen Gupta served as its first principal and taught English and Economics.",
   },
   {
     year: "1947",

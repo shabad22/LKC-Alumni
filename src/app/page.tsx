@@ -72,7 +72,7 @@ export default async function Home() {
                 <span className="text-xl text-[var(--saffron)]" aria-hidden="true">→</span>
                 <div className="text-right">
                   <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/50">A college</p>
-                  <p className="mt-1 font-serif text-2xl">1924</p>
+                  <p className="mt-1 font-serif text-2xl">1926</p>
                 </div>
               </div>
               <div className="mt-8 rounded-2xl bg-[var(--saffron)] p-5 text-[var(--blue-deep)] sm:p-6">
@@ -90,7 +90,7 @@ export default async function Home() {
         <div className="mx-auto grid max-w-7xl gap-5 px-6 py-7 sm:grid-cols-3 sm:px-10">
           {[
             { year: "1908", label: "Khalsa High School founded" },
-            { year: "1924", label: "Khalsa College established" },
+            { year: "1926–1928", label: "Khalsa College develops from the school" },
             { year: "1947", label: "A new home in Jalandhar" },
           ].map((item) => (
             <div className="flex items-center gap-4 border-l-2 border-[var(--saffron)] pl-4" key={item.year}>
