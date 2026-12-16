@@ -49,8 +49,8 @@ export async function submitAlumniStory(
 
   if (!name || name.length > 200) return { error: "Enter your name (up to 200 characters)." };
   if (!batchLabel || batchLabel.length > 80) return { error: "Enter your passing batch or year (up to 80 characters)." };
-  if (!currentDesignation || currentDesignation.length > 240) return { error: "Enter your current designation (up to 240 characters)." };
-  if (!journey || journey.length > 10000) return { error: "Write your story (up to 10,000 characters)." };
+  if (currentDesignation.length > 240) return { error: "Current designation must be up to 240 characters." };
+  if (journey.length > 10000) return { error: "Your journey must be up to 10,000 characters." };
   if (department.length > 200 || organization.length > 240 || currentLocation.length > 240 || mobileNumber.length > 40 || contactEmail.length > 254) {
     return { error: "One or more optional fields are longer than allowed." };
   }
@@ -72,12 +72,12 @@ export async function submitAlumniStory(
       slug,
       department: department || null,
       batchLabel,
-      currentDesignation,
+      currentDesignation: currentDesignation || null,
       organization: organization || null,
       currentLocation: currentLocation || null,
       mobileNumber: mobileNumber || null,
       contactEmail: contactEmail || null,
-      journey,
+      journey: journey || null,
       sourceLabel: "Public alumni submission",
       status: "draft",
       consentStatus: "pending",

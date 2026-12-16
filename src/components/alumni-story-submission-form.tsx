@@ -192,8 +192,8 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
           <input className={fieldClass} maxLength={200} name="department" placeholder="e.g. Computer Science" />
         </label>
         <label className="block text-sm font-semibold">
-          Current designation <span className="text-[var(--saffron)]">*</span>
-          <input className={fieldClass} maxLength={240} name="currentDesignation" placeholder="Your role or professional title" required />
+          Current designation (optional)
+          <input className={fieldClass} maxLength={240} name="currentDesignation" placeholder="Your role or professional title" />
         </label>
         <label className="block text-sm font-semibold">
           Organization / workplace
@@ -214,9 +214,9 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
           <span className="mt-2 block text-xs font-normal leading-5 text-[var(--muted)]">For the LKC team to contact you; it will not appear on your public profile.</span>
         </label>
         <label className="block text-sm font-semibold sm:col-span-2">
-          Your LKC journey <span className="text-[var(--saffron)]">*</span>
-          <textarea className={fieldClass + " min-h-48 resize-y leading-7"} maxLength={10000} name="journey" placeholder="What do you remember most about LKC? What has your journey been since graduation?" ref={journeyInput} required />
-          <span className="mt-2 block text-xs font-normal leading-5 text-[var(--muted)]">Up to 10,000 characters. You can include your studies, mentors, memories, career, and what LKC means to you.</span>
+          Your LKC journey (optional)
+          <textarea className={fieldClass + " min-h-48 resize-y leading-7"} maxLength={10000} name="journey" placeholder="What do you remember most about LKC? What has your journey been since graduation?" ref={journeyInput} />
+          <span className="mt-2 block text-xs font-normal leading-5 text-[var(--muted)]">Optional, up to 10,000 characters. You can include your studies, mentors, memories, career, and what LKC means to you.</span>
         </label>
         {mediaUploadsReady ? (
           <>
