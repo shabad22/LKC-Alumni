@@ -22,7 +22,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     if (!/^[0-9a-f-]{36}$/i.test(id) || !body.target || !body.fileName || !body.mimeType || !Number.isInteger(body.byteSize)) {
       return NextResponse.json({ error: "Choose a valid replacement file." }, { status: 400 });
     }
-    const [record] = await db.select({ id: alumni.id, status: alumni.status, photoDriveFileId: alumni.photoDriveFileId }).from(alumni).where(eq(alumni.id, id)).limit(1);
+    const [record] = await db.select({ id: alumni.id, status: alumni.status, photoUrl: alumni.photoUrl, photoDriveFileId: alumni.photoDriveFileId }).from(alumni).where(eq(alumni.id, id)).limit(1);
     if (!record) return NextResponse.json({ error: "Alumni record was not found." }, { status: 404 });
     if (record.status === "archived" && !(await isPrimaryAdminAccount(admin.id))) return NextResponse.json({ error: "Only the primary administrator can change archived records." }, { status: 403 });
 
@@ -31,7 +31,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     let maxBytes = MAX_PHOTO_BYTES;
     let allowedTypes = PHOTO_TYPES;
     if (body.target === "profile-photo") {
-      fileId = record.photoDriveFileId ?? extractDriveFileId((await db.select({ photoUrl: alumni.photoUrl }).from(alumni).where(eq(alumni.id, id)).limit(1))[0]?.photoUrl);
+      fileId = record.photoDriveFileId ?? extractDriveFileId(record.photoUrl);
       if (fileId && !record.photoDriveFileId) await db.update(alumni).set({ photoDriveFileId: fileId }).where(eq(alumni.id, id));
     } else if ((body.target === "video" || body.target === "audio") && body.mediaId) {
       const mediaType = body.target;
