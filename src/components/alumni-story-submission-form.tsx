@@ -45,12 +45,14 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
 
     uploadStarted.current = true;
     setUploadStatus("uploading");
-    setUploadMessage("Uploading privately to LKC Alumni Pending…");
+    setUploadMessage("Please wait. Your selected photo, video, or audio is uploading securely to LKC Drive.");
     const allBytes = tasks.reduce((sum, item) => sum + item.file.size, 0);
     let completedBytes = 0;
 
     try {
       for (const { kind, file, mimeType } of tasks) {
+        const mediaLabel = kind === "photo" ? "profile photo" : kind.startsWith("memory-photo-") ? "college memory photo" : kind;
+        setUploadMessage(`Uploading ${mediaLabel}: ${file.name}. Please wait and keep this page open.`);
         const startResponse = await fetch("/api/story-uploads/initiate", {
           method: "POST",
           headers: { "content-type": "application/json" },
@@ -117,6 +119,7 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isPending || isTranscribing || uploadStarted.current) return;
     const form = event.currentTarget;
     const messageFile = messageInput.current?.files?.[0];
     const memoryPhotos = Array.from(memoryPhotosInput.current?.files ?? []);
@@ -157,11 +160,12 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
   }
 
   if (state.success) {
+    const waitingForMedia = hasSelectedMedia && uploadStatus !== "complete" && uploadStatus !== "error";
     return (
       <section className="rounded-3xl border border-emerald-200 bg-emerald-50 p-7 sm:p-9" role="status">
-        <span className="inline-flex size-11 items-center justify-center rounded-full bg-emerald-100 text-xl font-bold text-emerald-800" aria-hidden="true">✓</span>
-        <h2 className="mt-5 font-serif text-3xl text-[var(--ink)]">Your story is with the LKC team.</h2>
-        <p className="mt-3 max-w-2xl text-sm leading-7 text-emerald-950">Your story stays private in the college review queue. It appears publicly only after an administrator approves the story, confirms publication consent, and publishes it.</p>
+        <span className={`inline-flex size-11 items-center justify-center rounded-full text-xl font-bold ${waitingForMedia ? "animate-pulse bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}`} aria-hidden="true">{waitingForMedia ? "…" : "✓"}</span>
+        <h2 className="mt-5 font-serif text-3xl text-[var(--ink)]">{waitingForMedia ? "Please wait while your media uploads." : uploadStatus === "error" ? "Your story is saved. Media upload needs a retry." : "Your story is with the LKC team."}</h2>
+        <p className="mt-3 max-w-2xl text-sm leading-7 text-emerald-950">{waitingForMedia ? "Your story draft is saved privately. Keep this page open until every selected photo or recording finishes uploading to LKC Drive." : "Your story stays private in the college review queue. It appears publicly only after an administrator approves the story, confirms publication consent, and publishes it."}</p>
         {uploadStatus === "uploading" || uploadStatus === "error" ? (
           <div className="mt-6 max-w-xl rounded-2xl border border-emerald-200 bg-white p-5">
             <p className={uploadStatus === "error" ? "text-sm leading-6 text-red-800" : "text-sm leading-6 text-emerald-900"} aria-live="polite">{uploadMessage}</p>
@@ -266,8 +270,8 @@ export function AlumniStorySubmissionForm({ action, mediaUploadsReady }: { actio
         <label>Leave this field empty<input autoComplete="off" name="website" tabIndex={-1} /></label>
       </div>
 
-      <button className="mt-7 inline-flex w-full items-center justify-center rounded-full bg-[var(--blue)] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[var(--blue-deep)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto" disabled={isPending || isTranscribing} type="submit">
-        {isPending ? "Saving your story…" : isTranscribing ? "Transcription in progress…" : "Submit story for review"}
+      <button className="mt-7 inline-flex w-full items-center justify-center rounded-full bg-[var(--blue)] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[var(--blue-deep)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto" disabled={isPending || isTranscribing || uploadStatus === "uploading"} type="submit">
+        {isPending ? "Saving your story…" : isTranscribing ? "Transcription in progress…" : uploadStatus === "uploading" ? "Uploading media… please wait" : "Submit story for review"}
       </button>
       <p className="mt-4 text-xs leading-5 text-[var(--muted)]">Submissions begin as private drafts. {mediaUploadsReady ? "Selected profile and memory photos, plus any voice or video message, upload directly to the restricted LKC Alumni Pending folder." : "Written stories can be submitted while media uploads are being configured."}</p>
     </form>
