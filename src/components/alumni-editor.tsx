@@ -13,9 +13,11 @@ type FormAction = (previous: AlumniSaveState, formData: FormData) => Promise<Alu
 export function AlumniEditor({
   record,
   action,
+  mediaUploadInProgress = false,
 }: {
   record?: RecordType;
   action: FormAction;
+  mediaUploadInProgress?: boolean;
 }) {
   const [state, formAction, isPending] = useActionState(action, {});
   const videoMedia = record?.media.filter((item) => item.mediaType === "video") ?? [];
@@ -26,6 +28,8 @@ export function AlumniEditor({
   return (
     <form action={formAction} className="space-y-7">
       {state.error ? <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-800" role="alert">{state.error}</p> : null}
+      {mediaUploadInProgress ? <p className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-6 text-amber-950" role="status">This alumnus is still uploading photo, video, or audio files. You can review this draft, but editing and publishing are paused until the upload finishes. Refresh this page afterward.</p> : null}
+      <fieldset className="m-0 min-w-0 space-y-7 border-0 p-0 disabled:opacity-75" disabled={mediaUploadInProgress}>
       <section className="rounded-2xl border border-[var(--line)] bg-white p-6 sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--maroon)]">Alumni profile</p>
         <div className="mt-6 grid gap-5 md:grid-cols-2">
@@ -139,6 +143,7 @@ export function AlumniEditor({
           <button className="rounded-full bg-[var(--maroon)] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[var(--maroon-dark)] disabled:opacity-50" disabled={isPending} type="submit">{isPending ? "Saving…" : record ? "Save changes and preview" : "Save as draft and preview"}</button>
         </div>
       </section>
+      </fieldset>
     </form>
   );
 }

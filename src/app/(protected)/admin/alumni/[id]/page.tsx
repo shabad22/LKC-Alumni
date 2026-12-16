@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { and, eq, gt } from "drizzle-orm";
 import Link from "next/link";
+import { db } from "@/db";
+import { googleDriveUpload } from "@/db/schema";
 import { notFound, redirect } from "next/navigation";
 import { AlumniEditor } from "@/components/alumni-editor";
 import { updateAlumni } from "@/app/(protected)/admin/alumni/actions";
@@ -17,6 +20,11 @@ export default async function EditAlumniPage({ params }: { params: Promise<{ id:
   const record = await getAlumniRecord(id);
   if (!record) notFound();
   if (!isPrimaryAdmin && record.status === "archived") redirect("/admin/alumni");
+  const [activeUpload] = record.sourceLabel === "Public alumni submission"
+    ? await db.select({ id: googleDriveUpload.id }).from(googleDriveUpload)
+      .where(and(eq(googleDriveUpload.alumniId, record.id), eq(googleDriveUpload.status, "uploading"), gt(googleDriveUpload.expiresAt, new Date())))
+      .limit(1)
+    : [];
 
   return (
     <div>
@@ -31,7 +39,7 @@ export default async function EditAlumniPage({ params }: { params: Promise<{ id:
           <Link className="rounded-full border border-[var(--line)] bg-white px-5 py-3 text-sm font-semibold hover:border-[var(--maroon)] hover:text-[var(--maroon)]" href={`/admin/alumni/${record.id}/preview`}>Preview profile</Link>
         </div>
       </div>
-      <AlumniEditor action={updateAlumni.bind(null, record.id)} record={record} />
+      <AlumniEditor action={updateAlumni.bind(null, record.id)} mediaUploadInProgress={Boolean(activeUpload)} record={record} />
     </div>
   );
 }

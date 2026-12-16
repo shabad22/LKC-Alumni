@@ -1,10 +1,10 @@
 "use server";
 
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, gt, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/db";
-import { alumni, alumniMedia } from "@/db/schema";
+import { alumni, alumniMedia, googleDriveUpload } from "@/db/schema";
 import { isAlumniPhotoUrl, isAlumniStatus, isConsentStatus, makeAlumniSlug } from "@/lib/alumni-validation";
 import { getDriveFolderId, moveDriveFile, restoreDriveFileParents, restoreDriveFileVisibility, setDriveFilePublic, type DriveVisibilityChange } from "@/lib/google-drive";
 import { isPrimaryAdminAccount } from "@/lib/admin-ownership";
@@ -236,8 +236,14 @@ export async function updateAlumni(id: string, _previous: AlumniSaveState, formD
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Check the profile fields and try again." };
   }
-  const [existing] = await db.select({ id: alumni.id, status: alumni.status, photoUrl: alumni.photoUrl, photoDriveFileId: alumni.photoDriveFileId, submissionTokenExpiresAt: alumni.submissionTokenExpiresAt, publicationConsentGiven: alumni.publicationConsentGiven }).from(alumni).where(eq(alumni.id, id)).limit(1);
+  const [existing] = await db.select({ id: alumni.id, status: alumni.status, sourceLabel: alumni.sourceLabel, photoUrl: alumni.photoUrl, photoDriveFileId: alumni.photoDriveFileId, submissionTokenExpiresAt: alumni.submissionTokenExpiresAt, publicationConsentGiven: alumni.publicationConsentGiven }).from(alumni).where(eq(alumni.id, id)).limit(1);
   if (!existing) notFound();
+  if (existing.sourceLabel === "Public alumni submission") {
+    const [activeUpload] = await db.select({ id: googleDriveUpload.id }).from(googleDriveUpload)
+      .where(and(eq(googleDriveUpload.alumniId, id), eq(googleDriveUpload.status, "uploading"), gt(googleDriveUpload.expiresAt, new Date())))
+      .limit(1);
+    if (activeUpload) return { error: "This alumnus is still uploading media. Wait for the upload to finish before editing or publishing this record." };
+  }
   if (!isPrimaryAdmin && existing.status === "archived") {
     return { error: "Secondary administrators can edit draft and published records; only the primary administrator can edit archived records." };
   }
