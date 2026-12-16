@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { AdminMemoryPhotoUploader } from "@/components/admin-memory-photo-uploader";
+import { AdminDriveMediaReplacer } from "@/components/admin-drive-media-replacer";
 import type { alumni, alumniMedia } from "@/db/schema";
 import type { AlumniSaveState } from "@/app/(protected)/admin/alumni/actions";
 
@@ -65,6 +66,7 @@ export function AlumniEditor({
             <input className="mt-2 w-full rounded-xl border border-[var(--line)] px-4 py-3 outline-none focus:border-[var(--maroon)]" defaultValue={record?.photoUrl ?? ""} name="photoUrl" placeholder="Drive URL or /alumni-photos/name.jpg" />
             <span className="mt-1 block text-xs text-[var(--muted)]">Use a Google Drive link or a bundled photo from the alumni presentation.</span>
           </label>
+          {record?.photoUrl ? <AdminDriveMediaReplacer label="profile photo" recordId={record.id} target="profile-photo" /> : null}
           <label className="block text-sm font-medium md:col-span-2">
             Alumni journey
             <textarea className="mt-2 min-h-36 w-full resize-y rounded-xl border border-[var(--line)] px-4 py-3 leading-6 outline-none focus:border-[var(--maroon)]" defaultValue={record?.journey ?? ""} maxLength={10000} name="journey" placeholder="Share the alumnus’s journey after college…" />
@@ -90,10 +92,12 @@ export function AlumniEditor({
             Video links
             <textarea className="mt-2 min-h-32 w-full resize-y rounded-xl border border-[var(--line)] px-4 py-3 text-sm leading-6 outline-none focus:border-[var(--maroon)]" defaultValue={videoMedia.map((item) => item.mediaUrl).join("\n")} name="videoUrls" placeholder="https://drive.google.com/file/d/…" />
           </label>
+          {videoMedia.map((item, index) => <AdminDriveMediaReplacer key={item.id} label={`video ${index + 1}`} mediaId={item.id} recordId={record?.id} target="video" />)}
           <label className="block text-sm font-medium">
             Voice / audio links
             <textarea className="mt-2 min-h-32 w-full resize-y rounded-xl border border-[var(--line)] px-4 py-3 text-sm leading-6 outline-none focus:border-[var(--maroon)]" defaultValue={audioMedia.map((item) => item.mediaUrl).join("\n")} name="audioUrls" placeholder="https://drive.google.com/file/d/…" />
           </label>
+          {audioMedia.map((item, index) => <AdminDriveMediaReplacer key={item.id} label={`audio ${index + 1}`} mediaId={item.id} recordId={record?.id} target="audio" />)}
           <label className="block text-sm font-medium md:col-span-2">
             Shared media caption (optional)
             <input className="mt-2 w-full rounded-xl border border-[var(--line)] px-4 py-3 outline-none focus:border-[var(--maroon)]" defaultValue={mediaCaption} maxLength={2000} name="mediaCaption" placeholder="A short caption for these recordings" />

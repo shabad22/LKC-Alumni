@@ -67,12 +67,17 @@ export async function PUT(request: NextRequest, context: { params: Promise<{ upl
 
     const file = await response.json() as { id?: string; name?: string; webViewLink?: string; mimeType?: string };
     if (!file.id) return NextResponse.json({ error: "Google Drive completed the upload without returning a file ID." }, { status: 502 });
+    if ((upload.kind.startsWith("rp") || upload.kind.startsWith("rv") || upload.kind.startsWith("ra")) && file.id !== upload.driveFileId) {
+      return NextResponse.json({ error: "Google Drive returned a different file ID during replacement." }, { status: 502 });
+    }
     const mediaUrl = file.webViewLink ?? `https://drive.google.com/file/d/${encodeURIComponent(file.id)}/view`;
 
     await db.transaction(async (tx) => {
       await tx.update(googleDriveUpload).set({ status: "complete", driveFileId: file.id!, webViewUrl: mediaUrl, updatedAt: new Date() }).where(eq(googleDriveUpload.id, upload.id));
       if (upload.kind === "photo") {
         await tx.update(alumni).set({ photoUrl: mediaUrl, photoDriveFileId: file.id!, updatedAt: new Date() }).where(eq(alumni.id, upload.alumniId));
+      } else if (upload.kind.startsWith("rp") || upload.kind.startsWith("rv") || upload.kind.startsWith("ra")) {
+        // The existing Drive file was updated in place, so its record URL and sharing stay intact.
       } else if (upload.kind.startsWith("memory-photo-")) {
         await tx.insert(alumniMedia).values({
           alumniId: upload.alumniId,

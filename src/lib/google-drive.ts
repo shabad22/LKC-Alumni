@@ -130,6 +130,42 @@ export async function createDriveResumableUpload(input: {
   return sessionUri;
 }
 
+export async function createDriveResumableUpdate(input: {
+  fileId: string;
+  mimeType: string;
+  byteSize: number;
+}) {
+  const accessToken = await getGoogleAccessToken();
+  const response = await fetch(`${DRIVE_UPLOAD_API}/files/${encodeURIComponent(input.fileId)}?uploadType=resumable&fields=id,name,mimeType,webViewLink`, {
+    method: "PATCH",
+    headers: {
+      authorization: `Bearer ${accessToken}`,
+      "content-type": "application/json; charset=UTF-8",
+      "x-upload-content-type": input.mimeType,
+      "x-upload-content-length": String(input.byteSize),
+    },
+    body: JSON.stringify({ mimeType: input.mimeType }),
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error(`Google Drive could not start replacing the file (${response.status}).`);
+  const sessionUri = response.headers.get("location");
+  if (!sessionUri || new URL(sessionUri).origin !== "https://www.googleapis.com") throw new Error("Google Drive returned an invalid replacement upload session.");
+  return sessionUri;
+}
+
+export function extractDriveFileId(value: string | null | undefined) {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    if (!["drive.google.com", "docs.google.com"].includes(url.hostname)) return null;
+    const pathMatch = url.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    const id = pathMatch?.[1] ?? url.searchParams.get("id");
+    return id && /^[a-zA-Z0-9_-]{10,}$/.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function moveDriveFile(fileId: string, targetFolderId: string): Promise<string[] | null> {
   const metadataResponse = await driveApiFetch(`/files/${encodeURIComponent(fileId)}?fields=id,parents&supportsAllDrives=true`);
   if (!metadataResponse.ok) throw new Error(`Could not inspect Drive file ${fileId} (${metadataResponse.status}).`);
